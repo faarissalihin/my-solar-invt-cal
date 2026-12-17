@@ -1,0 +1,269 @@
+# Parameter registry for the Malaysia Solar Investment Calculator.
+#
+# Schema 0.1 is the Phase 0 model contract. IDs are stable: rename or change
+# the meaning of a parameter only with a schema version bump.
+#
+# Values here are PROVISIONAL synthetic defaults for development. They have not
+# been sourced or verified as Malaysian market benchmarks. Phase 3 replaces or
+# confirms them with dated sources before the public release.
+#
+# Units are fixed. Percentage parameters are percentage points: 5.0 means 5%.
+
+schema_version = "0.1"
+status = "provisional"
+
+# --- Plant ---------------------------------------------------------------
+
+[[parameters]]
+id = "capacity_mwp"
+category = "Plant"
+label = "Installed DC capacity"
+unit = "MWp"
+kind = "float"
+default = 30.0
+min = 1.0
+max = 500.0
+note = "Nameplate DC capacity. The default is a synthetic example, not a real project."
+
+[[parameters]]
+id = "ppa_term_years"
+category = "Plant"
+label = "PPA term and evaluation horizon"
+unit = "years"
+kind = "int"
+default = 21
+min = 10
+max = 30
+note = "Operating years 1 to N. There is no post-PPA revenue, residual value or terminal value."
+
+# --- Energy --------------------------------------------------------------
+
+[[parameters]]
+id = "specific_yield_kwh_per_kwp_year"
+category = "Energy"
+label = "First-year net specific yield"
+unit = "kWh/kWp/year"
+kind = "float"
+default = 1350.0
+min = 800.0
+max = 2000.0
+note = "Year-1 yield after PR, system losses, availability and DC/AC clipping. Do not deduct these losses again."
+
+[[parameters]]
+id = "degradation_rate_pct_per_year"
+category = "Energy"
+label = "Annual degradation"
+unit = "%/year"
+kind = "float"
+default = 0.5
+min = 0.0
+max = 2.0
+note = "Year 1 uses the undegraded yield; each later year compounds the loss by this rate."
+
+# --- Revenue -------------------------------------------------------------
+
+[[parameters]]
+id = "ppa_tariff_rm_per_kwh"
+category = "Revenue"
+label = "Flat PPA tariff"
+unit = "RM/kWh"
+kind = "float"
+default = 0.25
+min = 0.05
+max = 0.60
+note = "Fixed nominal tariff for every operating year. No tariff escalation and no merchant sales."
+
+# --- CAPEX ---------------------------------------------------------------
+
+[[parameters]]
+id = "epc_cost_rm_per_wp"
+category = "CAPEX"
+label = "Turnkey EPC cost"
+unit = "RM/Wp"
+kind = "float"
+default = 2.80
+min = 0.50
+max = 10.00
+note = "Engineering, procurement and construction cost per Wp of DC capacity."
+
+[[parameters]]
+id = "grid_connection_cost_rm_per_wp"
+category = "CAPEX"
+label = "Grid connection cost"
+unit = "RM/Wp"
+kind = "float"
+default = 0.25
+min = 0.00
+max = 5.00
+note = "Grid connection, substation and interconnection works per Wp of DC capacity."
+
+[[parameters]]
+id = "development_cost_rm_per_wp"
+category = "CAPEX"
+label = "Development and owner's costs"
+unit = "RM/Wp"
+kind = "float"
+default = 0.20
+min = 0.00
+max = 5.00
+note = "Development, permitting, legal and owner's costs per Wp of DC capacity."
+
+[[parameters]]
+id = "contingency_pct"
+category = "CAPEX"
+label = "Contingency"
+unit = "% of base capex"
+kind = "float"
+default = 5.0
+min = 0.0
+max = 25.0
+note = "Applied to EPC plus grid connection plus development cost."
+
+[[parameters]]
+id = "financing_cost_pct"
+category = "CAPEX"
+label = "Financing fees and IDC"
+unit = "% of initial debt"
+kind = "float"
+default = 3.0
+min = 0.0
+max = 15.0
+note = "Upfront financing fees and interest during construction, applied to initial debt. Zero when gearing is zero."
+
+# --- OPEX ----------------------------------------------------------------
+
+[[parameters]]
+id = "om_cost_rm_per_mwp_year"
+category = "OPEX"
+label = "Fixed O&M cost"
+unit = "RM/MWp/year"
+kind = "float"
+default = 25000.0
+min = 0.0
+max = 200000.0
+note = "Year-1 fixed operating and maintenance cost per MWp of DC capacity."
+
+[[parameters]]
+id = "land_and_admin_cost_rm_per_mwp_year"
+category = "OPEX"
+label = "Land lease, asset management and other fixed costs"
+unit = "RM/MWp/year"
+kind = "float"
+default = 15000.0
+min = 0.0
+max = 200000.0
+note = "Year-1 fixed cost per MWp of DC capacity, excluding insurance."
+
+[[parameters]]
+id = "insurance_pct_of_project_cost_per_year"
+category = "OPEX"
+label = "Insurance"
+unit = "% of total project cost/year"
+kind = "float"
+default = 0.30
+min = 0.0
+max = 2.0
+note = "Year-1 annual premium as a percentage of total project cost."
+
+[[parameters]]
+id = "opex_inflation_pct_per_year"
+category = "OPEX"
+label = "OPEX inflation"
+unit = "%/year"
+kind = "float"
+default = 2.5
+min = 0.0
+max = 10.0
+note = "Annual escalation applied to all OPEX lines and to the replacement cost."
+
+[[parameters]]
+id = "replacement_cost_rm_per_mwp"
+category = "OPEX"
+label = "Major replacement cost"
+unit = "RM/MWp (year-1 RM)"
+kind = "float"
+default = 250000.0
+min = 0.0
+max = 2000000.0
+note = "Cost of a major replacement such as inverters, in year-1 RM per MWp of DC capacity. Set to zero to disable."
+
+[[parameters]]
+id = "replacement_interval_years"
+category = "OPEX"
+label = "Major replacement interval"
+unit = "years"
+kind = "int"
+default = 13
+min = 5
+max = 25
+note = "Replacements occur in every operating year that is a multiple of this interval (for example, years 13 and 26)."
+
+# --- Financing -----------------------------------------------------------
+
+[[parameters]]
+id = "gearing_pct"
+category = "Financing"
+label = "Debt gearing"
+unit = "% of total project cost"
+kind = "float"
+default = 70.0
+min = 0.0
+max = 90.0
+note = "Initial debt as a percentage of total project cost, including financing fees and IDC. Zero means all-equity."
+
+[[parameters]]
+id = "interest_rate_pct_per_year"
+category = "Financing"
+label = "Interest rate"
+unit = "%/year"
+kind = "float"
+default = 6.0
+min = 0.0
+max = 20.0
+note = "Fixed nominal annual rate on the opening debt balance."
+
+[[parameters]]
+id = "debt_tenor_years"
+category = "Financing"
+label = "Debt tenor"
+unit = "years"
+kind = "int"
+default = 15
+min = 1
+max = 30
+note = "Number of equal annual instalments starting in operating year 1. Must not exceed the PPA term."
+
+[[parameters]]
+id = "dscr_covenant_x"
+category = "Financing"
+label = "Minimum DSCR warning threshold"
+unit = "x"
+kind = "float"
+default = 1.20
+min = 1.00
+max = 2.00
+note = "Warning threshold for minimum DSCR. It does not change cash flows, trigger a default or create a reserve."
+
+# --- Economics -----------------------------------------------------------
+
+[[parameters]]
+id = "discount_rate_pct"
+category = "Economics"
+label = "Project discount rate"
+unit = "%/year (nominal)"
+kind = "float"
+default = 8.0
+min = 0.0
+max = 30.0
+note = "Nominal pre-tax discount rate for project NPV and LCOE."
+
+[[parameters]]
+id = "equity_hurdle_rate_pct"
+category = "Economics"
+label = "Equity hurdle rate"
+unit = "%/year"
+kind = "float"
+default = 12.0
+min = 0.0
+max = 40.0
+note = "Target equity IRR used to calculate the breakeven tariff that meets the hurdle."
