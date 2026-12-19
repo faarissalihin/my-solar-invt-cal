@@ -1,8 +1,10 @@
 # Malaysia Solar Investment Calculator
 
+[![tests](https://github.com/faarissalihin/my-solar-invt-cal/actions/workflows/tests.yml/badge.svg)](https://github.com/faarissalihin/my-solar-invt-cal/actions/workflows/tests.yml)
+
 A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia selling electricity under a power purchase agreement (PPA).
 
-> **Status: Phase 0 — model contract.** The calculation engine, Streamlit app and Excel export are not built yet. This repository currently defines the parameter set, modelling conventions and project skeleton.
+> **Status: Phase 1 — calculation engine.** The Python engine, sensitivity analysis and scenarios are implemented and tested. The Streamlit app and Excel export are not built yet.
 
 ## Purpose
 
@@ -18,7 +20,7 @@ Python will be the single calculation engine. Streamlit will provide the interac
 
 ## Scope
 
-One grid-connected solar farm, annual resolution, evaluation horizon equal to the PPA term, nominal pre-tax cash flows. Debt is modelled with a fixed-rate annuity; major equipment replacement is included.
+One grid-connected solar farm, annual resolution, evaluation horizon equal to the PPA term, nominal pre-tax cash flows. Debt is modelled with a fixed-rate annuity; major equipment replacement is pre-funded through a notional maintenance reserve.
 
 Excluded: C&I rooftop/NEM, batteries, merchant revenue, post-PPA revenue, residual value, tax and incentives, working capital, Monte Carlo and hourly/GIS simulation.
 
@@ -27,11 +29,26 @@ Read [docs/methodology.md](docs/methodology.md) for definitions and formulas. Th
 ## Planned deliverables
 
 - [x] Phase 0 — repository skeleton, parameter contract, modelling conventions
-- [ ] Phase 1 — calculation engine and tests
+- [x] Phase 1 — calculation engine, sensitivity, scenarios and tests
 - [ ] Phase 2 — Streamlit app
 - [ ] Phase 3 — Excel report export, documentation and public `v0.1.0`
 
 The Excel assumption import is a future enhancement, not part of `v0.1.0`.
+
+## Engine
+
+The engine has no runtime dependencies beyond the standard library:
+
+```python
+from solar_calc.assumptions import load_registry
+from solar_calc.engine import run_model
+
+registry = load_registry()
+result = run_model(registry.defaults, registry)
+print(result.metrics)
+```
+
+It returns capital costs, annual cash-flow and debt-schedule rows, project and equity IRRs, NPV, LCOE, DSCR, payback, equity multiple and breakeven tariffs. `solar_calc.sensitivity` provides tornado and two-way tables; `solar_calc.scenarios` provides the Base, Conservative and Optimistic overlays.
 
 ## Development
 
@@ -44,7 +61,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-The Phase 0 contract has no runtime dependencies.
+The engine has no runtime dependencies outside the Python standard library.
 
 ## Disclaimer
 

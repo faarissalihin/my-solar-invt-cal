@@ -68,7 +68,7 @@ category = "Revenue"
 label = "Flat PPA tariff"
 unit = "RM/kWh"
 kind = "float"
-default = 0.25
+default = 0.28
 min = 0.05
 max = 0.60
 note = "Fixed nominal tariff for every operating year. No tariff escalation and no merchant sales."
@@ -81,7 +81,7 @@ category = "CAPEX"
 label = "Turnkey EPC cost"
 unit = "RM/Wp"
 kind = "float"
-default = 2.80
+default = 2.50
 min = 0.50
 max = 10.00
 note = "Engineering, procurement and construction cost per Wp of DC capacity."
@@ -182,10 +182,10 @@ category = "OPEX"
 label = "Major replacement cost"
 unit = "RM/MWp (year-1 RM)"
 kind = "float"
-default = 250000.0
+default = 100000.0
 min = 0.0
 max = 2000000.0
-note = "Cost of a major replacement such as inverters, in year-1 RM per MWp of DC capacity. Set to zero to disable."
+note = "Cost of a major replacement such as inverters, in year-1 RM per MWp of DC capacity, funded through an annual reserve. Set to zero to disable."
 
 [[parameters]]
 id = "replacement_interval_years"
@@ -196,7 +196,7 @@ kind = "int"
 default = 13
 min = 5
 max = 25
-note = "Replacements occur in every operating year that is a multiple of this interval (for example, years 13 and 26)."
+note = "Replacements occur in every operating year that is a multiple of this interval (for example, years 13 and 26). Each cost is funded by equal annual reserve contributions over the preceding interval."
 
 # --- Financing -----------------------------------------------------------
 
@@ -206,7 +206,7 @@ category = "Financing"
 label = "Debt gearing"
 unit = "% of total project cost"
 kind = "float"
-default = 70.0
+default = 50.0
 min = 0.0
 max = 90.0
 note = "Initial debt as a percentage of total project cost, including financing fees and IDC. Zero means all-equity."

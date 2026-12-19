@@ -1,6 +1,6 @@
 # Methodology
 
-> **Status: Phase 0 model contract.** These rules define the engine to be implemented in Phase 1. Parameter IDs refer to [`data/defaults.toml`](../data/defaults.toml). The registry is the source of truth for units, ranges and defaults; this document is the source of truth for how those parameters are used.
+> **Status: Phase 1 implementation.** The engine in [`solar_calc/`](../solar_calc/) implements these rules. Parameter IDs refer to [`data/defaults.toml`](../data/defaults.toml). The registry is the source of truth for units, ranges and defaults; this document is the source of truth for how those parameters are used.
 
 ## 1. Scope
 
@@ -80,9 +80,9 @@ The denominator is always positive within the allowed ranges (`g ≤ 0.90`, `f �
 
 `financing_cost` is an upfront estimate of arrangement fees and IDC. It is included in total project cost and therefore in project cash flows, debt sizing and LCOE. Interest on drawn debt is not part of project cash flows; it is paid from CFADS in the financing schedule.
 
-## 6. Operating cost and replacements
+## 6. Operating cost, replacements and the maintenance reserve
 
-Let `i = opex_inflation_pct_per_year / 100`.
+Let `i = opex_inflation_pct_per_year / 100` and `I = replacement_interval_years`.
 
 Year-1 base OPEX:
 
@@ -99,13 +99,28 @@ OPEX_t = base_opex × (1 + i)^(t − 1)
 
 Insurance is charged on initial total project cost and escalated like the other OPEX lines.
 
-A major replacement (for example, inverters) occurs in every operating year `t` that is a positive multiple of `replacement_interval_years`:
+A physical replacement (for example, inverters) occurs at every operating year `r` that is a multiple of `I` and lies within the horizon:
 
 ```text
-Replacement_t = C × replacement_cost_rm_per_mwp × (1 + i)^(t − 1)
+Replacement_r = C × replacement_cost_rm_per_mwp × (1 + i)^(r − 1)
 ```
 
-if the interval divides `t`, otherwise `0`. Setting `replacement_cost_rm_per_mwp` to zero disables replacements.
+and `Replacement_t = 0` in other years.
+
+To avoid a one-year liquidity cliff, each replacement is pre-funded through a notional major-maintenance reserve account. For the event at year `r`, the reserve cycle is years `r − I + 1` through `r` and the annual contribution is:
+
+```text
+ReserveContribution_t = Replacement_r / I     for t = r − I + 1 .. r
+```
+
+Cycles do not overlap because events occur every `I` years. A replacement falling after year `N` is outside the horizon and raises no reserve. Setting `replacement_cost_rm_per_mwp` to zero disables both the cost and the contributions. The reserve earns no interest:
+
+```text
+ReserveBalance_0 = 0
+ReserveBalance_t = ReserveBalance_(t−1) + ReserveContribution_t − Replacement_t
+```
+
+The balance returns to zero at each replacement event. Reserve contributions are an internal cash transfer, not an extra project cost. Physical replacement capex still enters project cash flow and LCOE in the year it is incurred.
 
 ## 7. Financing
 
@@ -131,26 +146,27 @@ closing_balance_t = opening_balance_t − principal_t
 
 The final instalment is adjusted so the closing balance is zero within floating-point tolerance. After year `T`, debt service is zero. If gearing is zero, debt, debt service and DSCR are not applicable.
 
-Cash flow available for debt service:
+Cash flow available for debt service is measured after funding the maintenance reserve, not after the lumpy replacement capex (which the reserve pays):
 
 ```text
-CFADS_t = Revenue_t − OPEX_t − Replacement_t
+CFADS_t = Revenue_t − OPEX_t − ReserveContribution_t
 
 DSCR_t = CFADS_t / A        for t = 1 .. T
 ```
 
-Minimum and average DSCR are calculated over the years with debt service. DSCR below 1.0 means CFADS does not cover scheduled service. DSCR below `dscr_covenant_x` triggers a display warning only: the model does not create a reserve, accelerate debt or declare default. Any shortfall is funded by additional equity in that year's equity cash flow.
+Minimum and average DSCR are calculated over the years with debt service. DSCR below 1.0 means CFADS does not cover scheduled service. DSCR below `dscr_covenant_x` triggers a display warning only: the model does not create a debt service reserve, accelerate debt or declare default. Any shortfall is funded by additional equity in that year's equity cash flow.
 
 ## 8. Cash flows
 
-Project cash flow (pre-tax, before debt service):
+Project cash flow shows physical replacement capex when incurred and excludes the internal reserve transfer:
 
 ```text
 ProjectFCF_0 = −total_project_cost
-ProjectFCF_t = CFADS_t                   for t = 1 .. N
+ProjectFCF_t = Revenue_t − OPEX_t − Replacement_t
+             = CFADS_t + ReserveContribution_t − Replacement_t     for t = 1 .. N
 ```
 
-Equity cash flow:
+Equity cash flow is after reserve funding and debt service:
 
 ```text
 EquityFCF_0 = −equity
@@ -158,7 +174,13 @@ EquityFCF_t = CFADS_t − A                for t = 1 .. T
 EquityFCF_t = CFADS_t                    for t = T + 1 .. N
 ```
 
-A negative equity cash flow in an operating year is an additional equity contribution. The model has no cash balance and no default state.
+The two views reconcile every year:
+
+```text
+ProjectFCF_t = EquityFCF_t + DebtService_t + (ReserveBalance_t − ReserveBalance_(t−1))
+```
+
+A negative equity cash flow in an operating year is an additional equity contribution. The model has no cash balance, debt service reserve or default state.
 
 ## 9. Metrics
 
@@ -167,8 +189,11 @@ Let `rd = discount_rate_pct / 100`.
 **Net present value (project):**
 
 ```text
-NPV = −total_project_cost + Σ(t = 1 .. N) CFADS_t / (1 + rd)^t
+NPV = −total_project_cost
+      + Σ(t = 1 .. N) ProjectFCF_t / (1 + rd)^t
 ```
+
+`ProjectFCF_t` is revenue minus OPEX minus actual replacement capex when incurred (section 8); the internal reserve transfer cancels out at the project level.
 
 **Project IRR:** the rate at which the project cash flows have zero NPV. It is pre-tax and does not include interest or principal, but it does include the financing fee and IDC estimate in year 0.
 
@@ -184,7 +209,7 @@ LCOE (RM/kWh) = [ total_project_cost
                 / [ Σ(t = 1 .. N) E_t × 1,000 / (1 + rd)^t ]
 ```
 
-Discounted, pre-tax project LCOE at `rd`. It includes the financing fee and IDC estimate and excludes interest and debt repayment. It can be compared directly with the flat PPA tariff.
+Discounted, pre-tax project LCOE at `rd`. It includes the financing fee and IDC estimate and excludes interest and debt repayment. It can be compared directly with the flat PPA tariff. Because of the model's simplifications, the flat tariff that makes project NPV zero equals this discounted LCOE.
 
 **Equity multiple:**
 
@@ -206,15 +231,33 @@ If cumulative cash flow never becomes non-negative within the horizon, payback i
 
 **Breakeven tariff:** the flat `p` that makes project NPV equal to zero at `rd`, and the flat `p` that makes equity IRR equal to `equity_hurdle_rate_pct`. All other assumptions are held constant. The engine searches non-negative tariffs numerically and reports not available if no solution is found. Project NPV is linear in `p`, so its breakeven tariff is unique when energy output is positive.
 
-## 10. Sensitivity
+## 10. Sensitivity and scenarios
 
-The planned sensitivity module will reuse the same engine:
+The sensitivity module reuses the same engine:
 
-- one-way tornado on tariff, CAPEX, yield, OPEX and interest rate, ranked by swing in the selected metric;
-- two-way tables for tariff × CAPEX and tariff × yield;
-- the two breakeven tariffs defined in section 9.
+| Shock | Parameters changed | Low / high |
+|---|---|---|
+| Tariff | `ppa_tariff_rm_per_kwh` | −30% / +30% |
+| CAPEX | EPC, grid connection and development unit costs | −20% / +20% |
+| Specific yield | `specific_yield_kwh_per_kwp_year` | −10% / +10% |
+| OPEX | Fixed O&M, land/admin and insurance | −20% / +20% |
+| Interest rate | `interest_rate_pct_per_year` | −2.0 / +2.0 percentage points |
 
-Sensitivity change ranges are implementation settings, not model parameters; the UI will display the values used. Scenario presets are likewise overlays on the base inputs and must show their multipliers.
+- One-way tornado on these five shocks, ranked by swing in the selected metric.
+- Two-way tables for tariff × CAPEX and tariff × yield, with five points per axis expressed as percentage changes from base (including 0%).
+- The two breakeven tariffs defined in section 9.
+
+Sensitivity outcomes are clipped to the parameter ranges in the registry. Sensitivity ranges are implementation settings, not model parameters, and the UI will display the cases used.
+
+Named scenarios are overlays on the base inputs:
+
+| Scenario | Tariff | CAPEX | Yield | OPEX | Interest rate |
+|---|---|---|---|---|---|
+| Base | 0% | 0% | 0% | 0% | 0 pp |
+| Conservative | −10% | +10% | −10% | +10% | +1.5 pp |
+| Optimistic | +10% | −10% | +10% | −10% | −1.5 pp |
+
+Scenario overlays use the same shock definitions as the tornado.
 
 ## 11. Exclusions and simplifications
 
@@ -222,7 +265,7 @@ Sensitivity change ranges are implementation settings, not model parameters; the
 - No post-PPA revenue, residual value or decommissioning cost. Project life equals the PPA term.
 - No merchant price forecast, curtailment volume or tariff escalation.
 - No construction-period schedule: all capital is spent at `t = 0`; financing fees and IDC are a percentage estimate.
-- No debt service reserve, cash sweep, refinancing, grace period or default mechanics. Debt service shortfalls are funded by equity.
+- No debt service reserve, cash sweep, refinancing, grace period or default mechanics. Debt service shortfalls are funded by equity. The major-maintenance reserve earns no interest and only funds scheduled replacements inside the horizon.
 - No working capital, inflation on the tariff, foreign-exchange effects or carbon/REC revenue.
 - Specific yield is a user input. The model does not simulate weather, hourly dispatch, shading, GIS or P50/P90 uncertainty.
 - No Monte Carlo simulation; sensitivity is deterministic scenario analysis.
