@@ -4,7 +4,7 @@
 
 A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia selling electricity under a power purchase agreement (PPA).
 
-> **Status: Phase 1 — calculation engine.** The Python engine, sensitivity analysis and scenarios are implemented and tested. The Streamlit app and Excel export are not built yet.
+> **Status: Phase 2 in progress — Streamlit foundation.** The Python engine, sensitivity analysis and scenarios are implemented and tested. A minimal Streamlit app is available with three quick inputs; the full input sidebar, tabs and Excel export are not built yet.
 
 ## Purpose
 
@@ -30,14 +30,22 @@ Read [docs/methodology.md](docs/methodology.md) for definitions and formulas. Th
 
 - [x] Phase 0 — repository skeleton, parameter contract, modelling conventions
 - [x] Phase 1 — calculation engine, sensitivity, scenarios and tests
-- [ ] Phase 2 — Streamlit app
+- [ ] Phase 2 — Streamlit app (in progress: foundation only)
 - [ ] Phase 3 — Excel report export, documentation and public `v0.1.0`
 
 The Excel assumption import is a future enhancement, not part of `v0.1.0`.
 
+## Run the app
+
+```bash
+streamlit run app.py
+```
+
+Streamlit opens the app in the default browser, usually at `http://localhost:8501`. The current foundation has only three quick inputs (tariff, specific yield and gearing), shows six headline metrics and previews the first five operating years. The full Phase 2 interface is still to come.
+
 ## Engine
 
-The engine has no runtime dependencies beyond the standard library:
+The engine has no runtime dependencies beyond the standard library; only the Streamlit app depends on Streamlit.
 
 ```python
 from solar_calc.assumptions import load_registry
