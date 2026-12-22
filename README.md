@@ -4,7 +4,7 @@
 
 A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia selling electricity under a power purchase agreement (PPA).
 
-> **Status: Phase 2 in progress — Streamlit foundation.** The Python engine, sensitivity analysis and scenarios are implemented and tested. A minimal Streamlit app is available with three quick inputs; the full input sidebar, tabs and Excel export are not built yet.
+> **Status: Phase 2 in progress — full input sidebar.** The Python engine, sensitivity analysis and scenarios are implemented and tested. The Streamlit sidebar now exposes all 22 parameters; tabbed results, charts, sensitivity UI and Excel export are not built yet.
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Read [docs/methodology.md](docs/methodology.md) for definitions and formulas. Th
 
 - [x] Phase 0 — repository skeleton, parameter contract, modelling conventions
 - [x] Phase 1 — calculation engine, sensitivity, scenarios and tests
-- [ ] Phase 2 — Streamlit app (in progress: foundation only)
+- [ ] Phase 2 — Streamlit app (in progress: full input sidebar only)
 - [ ] Phase 3 — Excel report export, documentation and public `v0.1.0`
 
 The Excel assumption import is a future enhancement, not part of `v0.1.0`.
@@ -41,7 +41,7 @@ The Excel assumption import is a future enhancement, not part of `v0.1.0`.
 streamlit run app.py
 ```
 
-Streamlit opens the app in the default browser, usually at `http://localhost:8501`. The current foundation has only three quick inputs (tariff, specific yield and gearing), shows six headline metrics and previews the first five operating years. The full Phase 2 interface is still to come.
+Streamlit opens the app in the default browser, usually at `http://localhost:8501`. The sidebar contains all 22 parameters, grouped by category, with fixed units and valid ranges, plus a reset button. The main area currently shows six headline metrics, breakeven tariffs and a preview of the first five operating years. The tabbed interface, charts and sensitivity UI are still to come.
 
 ## Engine
 
