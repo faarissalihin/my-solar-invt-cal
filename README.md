@@ -4,7 +4,7 @@
 
 A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia selling electricity under a power purchase agreement (PPA).
 
-> **Status: Phase 2 in progress — full input sidebar.** The Python engine, sensitivity analysis and scenarios are implemented and tested. The Streamlit sidebar now exposes all 22 parameters; tabbed results, charts, sensitivity UI and Excel export are not built yet.
+> **Status: Phase 2 complete — Streamlit app.** The Python engine, sensitivity analysis and scenarios are implemented and tested, and the Streamlit app exposes all inputs, four result tabs, charts and sensitivity tables. Excel export, sourced defaults and the public `v0.1.0` release are Phase 3.
 
 ## Purpose
 
@@ -16,7 +16,7 @@ Estimate whether a proposed solar farm can support a viable investment by projec
 - pre-tax project and equity returns;
 - sensitivity to electricity price and other key assumptions.
 
-Python will be the single calculation engine. Streamlit will provide the interactive browser UI, and Excel will be a generated report, not a second model.
+Python is the single calculation engine. Streamlit provides the interactive browser UI, and Excel will be a generated report in Phase 3, not a second model.
 
 ## Scope
 
@@ -30,8 +30,8 @@ Read [docs/methodology.md](docs/methodology.md) for definitions and formulas. Th
 
 - [x] Phase 0 — repository skeleton, parameter contract, modelling conventions
 - [x] Phase 1 — calculation engine, sensitivity, scenarios and tests
-- [ ] Phase 2 — Streamlit app (in progress: full input sidebar only)
-- [ ] Phase 3 — Excel report export, documentation and public `v0.1.0`
+- [x] Phase 2 — Streamlit app with scenarios, cash-flow charts and sensitivity tabs
+- [ ] Phase 3 — Excel report export, sourced documentation and public `v0.1.0`
 
 The Excel assumption import is a future enhancement, not part of `v0.1.0`.
 
@@ -41,7 +41,16 @@ The Excel assumption import is a future enhancement, not part of `v0.1.0`.
 streamlit run app.py
 ```
 
-Streamlit opens the app in the default browser, usually at `http://localhost:8501`. The sidebar contains all 22 parameters, grouped by category, with fixed units and valid ranges, plus a reset button. The main area currently shows six headline metrics, breakeven tariffs and a preview of the first five operating years. The tabbed interface, charts and sensitivity UI are still to come.
+Streamlit opens the app in the default browser, usually at `http://localhost:8501`. The sidebar contains all 22 parameters grouped by category, with fixed units and valid ranges, plus a reset button.
+
+The main area has a Base/Conservative/Optimistic scenario selector and four tabs:
+
+- **Summary** — headline metrics, DSCR warnings and breakeven tariff comparison.
+- **Cash flow** — cumulative project/equity cash flow, DSCR against the covenant, and the annual cash-flow table.
+- **Sensitivity** — tornado chart, ranked table and two-way tables for tariff × CAPEX and tariff × yield.
+- **Method & sources** — active assumptions, method summary and exclusions.
+
+The app does not export Excel yet; that is Phase 3.
 
 ## Engine
 

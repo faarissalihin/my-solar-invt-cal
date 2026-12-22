@@ -8,7 +8,7 @@ version = "0.0.0"
 description = "Pre-feasibility cash-flow and sensitivity model for a grid-connected solar farm under a Malaysian PPA."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["streamlit>=1.40"]
+dependencies = ["streamlit>=1.68"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

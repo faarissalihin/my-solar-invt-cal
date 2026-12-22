@@ -1,6 +1,6 @@
 # Methodology
 
-> **Status: Phase 1 implementation.** The engine in [`solar_calc/`](../solar_calc/) implements these rules. Parameter IDs refer to [`data/defaults.toml`](../data/defaults.toml). The registry is the source of truth for units, ranges and defaults; this document is the source of truth for how those parameters are used.
+> **Status: implemented (engine Phase 1, Streamlit UI Phase 2).** The engine in [`solar_calc/`](../solar_calc/) implements these rules. Parameter IDs refer to [`data/defaults.toml`](../data/defaults.toml). The registry is the source of truth for units, ranges and defaults; this document is the source of truth for how those parameters are used.
 
 ## 1. Scope
 

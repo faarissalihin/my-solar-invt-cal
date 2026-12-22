@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import itertools
+
 import pytest
 
 from solar_calc.assumptions import (
@@ -7,7 +9,7 @@ from solar_calc.assumptions import (
     Registry,
     load_registry,
 )
-from solar_calc.engine import ModelResult, run_model
+from solar_calc.engine import run_model
 
 
 @pytest.fixture(scope="module")
@@ -15,13 +17,13 @@ def registry() -> Registry:
     return load_registry()
 
 
-def inputs(registry: Registry, **overrides: float | int) -> dict[str, float | int]:
+def inputs(registry: Registry, **overrides: float) -> dict[str, float | int]:
     values = dict(registry.defaults)
     values.update(overrides)
     return values
 
 
-def simple_case(registry: Registry, **overrides: float | int) -> dict[str, float | int]:
+def simple_case(registry: Registry, **overrides: float) -> dict[str, float | int]:
     base: dict[str, float | int] = {
         "capacity_mwp": 10.0,
         "ppa_term_years": 10,
@@ -346,7 +348,7 @@ def test_non_conventional_cash_flows_report_irr_as_unavailable() -> None:
     )
 
     signs = [flow > 0.0 for flow in result.project_flows if flow != 0.0]
-    assert sum(1 for a, b in zip(signs, signs[1:]) if a != b) > 1
+    assert sum(1 for a, b in itertools.pairwise(signs) if a != b) > 1
     assert result.metrics.project_irr_pct is None
     assert result.metrics.project_payback_years is None
 

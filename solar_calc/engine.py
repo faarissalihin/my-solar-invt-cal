@@ -7,6 +7,7 @@ returns capital, cash-flow and metric results.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
@@ -103,7 +104,7 @@ def _irr(flows: Sequence[float]) -> float | None:
         return None
     sign_changes = sum(
         1
-        for previous, current in zip(non_zero, non_zero[1:])
+        for previous, current in itertools.pairwise(non_zero)
         if (previous > 0.0) != (current > 0.0)
     )
     if sign_changes != 1:

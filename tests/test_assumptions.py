@@ -83,7 +83,7 @@ def test_missing_and_unknown_parameters_are_reported(registry: Registry) -> None
     ],
 )
 def test_values_outside_the_allowed_range_are_rejected(
-    registry: Registry, parameter_id: str, value: float | int
+    registry: Registry, parameter_id: str, value: float
 ) -> None:
     values = dict(registry.defaults)
     values[parameter_id] = value
