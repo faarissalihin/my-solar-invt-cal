@@ -7,9 +7,11 @@ The public demo is a free Streamlit Community Cloud app connected to this GitHub
 - A Streamlit Community Cloud account that can sign in at <https://share.streamlit.io>.
 - GitHub access to `faarissalihin/my-solar-invt-cal` with permission to install the Streamlit app.
 - The account's Streamlit verification or onboarding requirements completed. The platform may restrict deployment until they are done.
-- `requirements.txt` in the repository root (already present). It pins the four runtime dependencies used by `app.py`.
+- `requirements.txt` in the repository root (already present and tracked by Git; do not add it to `.gitignore`). It pins the four runtime dependencies used by `app.py`.
 
 ## Deploy
+
+> **Deploy from branch `main`, not from tag `v0.1.0`.** The `v0.1.0` tag (`a2ff889`) predates `requirements.txt`; that file was added in commit `501526a`. Streamlit Cloud connects to a branch, so `main` is the deployable version.
 
 1. Sign in at <https://share.streamlit.io> with the GitHub account that owns the repository.
 2. Click **Create app** → **Yup, I have an app**.
