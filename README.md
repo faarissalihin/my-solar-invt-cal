@@ -6,7 +6,7 @@ A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia s
 
 **Live demo:** <https://my-solar-invt-cal.streamlit.app/>
 
-> **Status: v0.2.2 — Phase 5 complete; hosted demo live.** The Python engine, Streamlit app, sensitivity analysis, scenarios, Excel report export and Excel assumption import are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
+> **Status: v0.2.3 — Phase 5 complete; hosted demo live.** The Python engine, Streamlit app, sensitivity analysis, scenarios, Excel report export and Excel assumption import are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
 
 ## Purpose
 
@@ -73,7 +73,7 @@ A pre-generated example is at [`examples/base_case.xlsx`](examples/base_case.xls
 
 In the sidebar, open **Import assumptions from Excel**:
 
-1. Click **Download import template**. The template is pre-filled with the current base inputs, with the editable Value column highlighted.
+1. Click **Download import template**. The template is pre-filled with the current base inputs, with the editable Value column highlighted. An **Instructions** sheet in the workbook lists the editing rules, validation limits and post-import behaviour.
 2. Edit only the yellow **Value** cells and save the file as `.xlsx`.
 3. Upload the edited template, review the list of changes, then click **Apply imported assumptions**.
 4. The base sidebar inputs are replaced and the scenario resets to Base. The Python engine remains the only calculation model.

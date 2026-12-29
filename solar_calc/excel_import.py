@@ -88,6 +88,8 @@ def build_input_template(
     sheet["A2"].alignment = wrap_top
     sheet.merge_cells("A2:H2")
     sheet.row_dimensions[2].height = 30
+    sheet["A3"] = "See the Instructions sheet for the full list of import rules."
+    sheet["A3"].font = note_font
 
     sheet["A4"] = "Schema version"
     sheet["B4"] = registry.schema_version
@@ -148,6 +150,67 @@ def build_input_template(
     }
     for column, width in widths.items():
         sheet.column_dimensions[column].width = width
+
+    instructions = workbook.create_sheet("Instructions")
+    instructions["A1"] = "Import instructions"
+    instructions["A1"].font = title_font
+    instructions["A2"] = (
+        "Read these rules before editing the Inputs sheet. The app reads only "
+        "the Inputs sheet; this Instructions sheet is for reference."
+    )
+    instructions["A2"].font = note_font
+    instructions["A2"].alignment = wrap_top
+    instructions.column_dimensions["A"].width = 118
+
+    sections = [
+        (
+            "How to use",
+            [
+                "1. Open the Inputs sheet. Only the yellow Value cells in column E are editable.",
+                "2. Enter plain numeric values only. Do not use formulas, links or macros.",
+                "3. Save the workbook as .xlsx, then upload it in the app's Import assumptions from Excel panel.",
+                "4. Review the preview of changed parameters, then click Apply imported assumptions.",
+            ],
+        ),
+        (
+            "Must not change",
+            [
+                f"- Parameter ID (column A) is used to match each row to the model; every one of the {len(registry.parameters)} parameters must be present.",
+                "- Unit (column D) and Schema version (cell B4) are checked during import.",
+                "- Do not rename the Inputs sheet. Do not delete or add parameter rows. Do not add extra sheets with input values.",
+                "- Category, Parameter, Min, Max and Note are reference columns. Leave them unchanged so the template stays consistent.",
+                "- Rows may be reordered because matching uses Parameter ID, but keeping the original order is safer.",
+            ],
+        ),
+        (
+            "Limits and validation",
+            [
+                "- Values must be finite numbers within the Min and Max shown, and must satisfy cross-field rules such as debt_tenor_years <= ppa_term_years.",
+                "- Formula cells, macro-enabled workbooks (.xlsm) and files larger than 5 MB are rejected.",
+                "- A wrong schema version, unknown or duplicate Parameter IDs, missing parameters and changed units are rejected.",
+                "- Import is all-or-nothing: if any value is invalid, no sidebar input is changed.",
+            ],
+        ),
+        (
+            "After applying",
+            [
+                "- Imported values replace the base sidebar inputs; the scenario resets to Base.",
+                "- Import only supplies inputs. All calculations remain in the Python engine; Excel formulas are never evaluated by the app.",
+                "- Files are read in memory and are not stored by the app.",
+            ],
+        ),
+    ]
+    row = 4
+    for section, lines in sections:
+        header = instructions.cell(row=row, column=1, value=section)
+        header.font = Font(bold=True, size=11, color="1F4E78")
+        row += 1
+        for line in lines:
+            cell = instructions.cell(row=row, column=1, value=line)
+            cell.alignment = wrap_top
+            instructions.row_dimensions[row].height = 28
+            row += 1
+        row += 1
 
     workbook.properties.title = (
         "Malaysia Solar Investment Calculator - assumption import template"

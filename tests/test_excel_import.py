@@ -49,6 +49,29 @@ def test_template_layout_and_round_trip(registry: Registry) -> None:
     workbook = load_workbook(BytesIO(data))
     sheet = workbook[INPUT_SHEET]
 
+    assert workbook.sheetnames == ["Inputs", "Instructions"]
+    assert "Instructions sheet" in sheet["A3"].value
+    instructions = workbook["Instructions"]
+    instructions_text = "\n".join(
+        str(cell.value)
+        for row in instructions.iter_rows()
+        for cell in row
+        if cell.value is not None
+    )
+    for phrase in (
+        "Only the yellow Value cells in column E are editable",
+        "Parameter ID",
+        "Schema version (cell B4)",
+        "Do not rename the Inputs sheet",
+        "debt_tenor_years <= ppa_term_years",
+        "macro-enabled workbooks (.xlsm)",
+        "files larger than 5 MB",
+        "Import is all-or-nothing",
+        "scenario resets to Base",
+        "Excel formulas are never evaluated",
+    ):
+        assert phrase in instructions_text
+
     assert sheet["A4"].value == "Schema version"
     assert sheet["B4"].value == "0.2"
     assert sheet["A5"].value == "Registry reviewed"

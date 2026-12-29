@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [0.2.3] - 2026-12-29
+
+### Changed
+
+- Import template now includes an **Instructions** sheet listing the editing rules, validation limits and post-import behaviour. The Inputs sheet points to it and the importer still reads only Inputs.
+
 ## [0.2.2] - 2026-12-29
 
 ### Changed
@@ -46,6 +52,7 @@ All notable changes to this project are documented here.
 - Defaults are an illustrative 30 MWp example; several inputs are author planning assumptions, not market data.
 - Excel import of assumptions is deferred to a future release.
 
+[0.2.3]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.3
 [0.2.2]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.2
 [0.2.1]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.1
 [0.2.0]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.0
