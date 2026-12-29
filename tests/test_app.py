@@ -35,6 +35,9 @@ def test_app_renders_sidebar_tabs_and_scenario_controls() -> None:
     assert at.radio(key="scenario").value == "base"
     assert at.selectbox(key="sensitivity_metric") is not None
     assert len(at.dataframe) == 5
+    assert len(at.download_button) == 1
+    assert at.download_button[0].label == "Download Excel report"
+    assert at.download_button[0].url.endswith(".xlsx")
 
 
 def test_tariff_input_updates_project_npv() -> None:
@@ -72,7 +75,7 @@ def test_reset_button_restores_defaults_and_base_scenario() -> None:
     assert not at.exception
     assert metric_value(at, "Total project cost") == initial_cost
     assert metric_value(at, "Project NPV") == initial_npv
-    assert at.number_input(key="epc_cost_rm_per_wp").value == 2.5
+    assert at.number_input(key="epc_cost_rm_per_wp").value == 1.3
     assert at.radio(key="scenario").value == "base"
 
 

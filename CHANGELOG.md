@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+## [0.1.0] - 2026-12-29
+
+### Added
+
+- Pre-tax cash-flow engine for a single grid-connected solar farm under a flat-tariff PPA: energy, CAPEX, OPEX, maintenance reserve, debt schedule, project and equity cash flows.
+- Metrics: project NPV, project IRR, equity IRR, LCOE, equity multiple, project/equity payback, DSCR, and breakeven tariffs.
+- Deterministic sensitivity: tornado, two-way tables (tariff × CAPEX, tariff × yield) and Base/Conservative/Optimistic scenarios.
+- Streamlit app with all 22 parameters, scenario selector, Summary, Cash flow, Sensitivity and Method & sources tabs, plus Reset to defaults.
+- Excel report export with Summary, Assumptions, Cash Flow, Debt Schedule and Sensitivity sheets. The workbook contains values, not formulas.
+- Reviewed default assumptions with per-parameter sources and a full reference list in `docs/sources.md`.
+- Synthetic example workbook at `examples/base_case.xlsx`.
+- Test suite covering assumptions, engine identities, sensitivity, scenarios, Streamlit app and Excel reconciliation.
+- GitHub Actions test workflow for Python 3.11 and 3.12.
+
+### Known limits
+
+- Pre-tax only; tax, incentives and capital allowances are excluded.
+- No post-PPA revenue, residual value, merchant sales, battery storage or C&I/rooftop NEM.
+- Defaults are an illustrative 30 MWp example; several inputs are author planning assumptions, not market data.
+- Excel import of assumptions is deferred to a future release.
+
+[0.1.0]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.1.0

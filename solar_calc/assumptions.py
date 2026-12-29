@@ -1,8 +1,9 @@
 """Parameter registry and input validation.
 
 This module is the single source of truth for parameter IDs, labels, units,
-ranges and provisional defaults. Values are stored in the unit declared by the
-registry; percentage parameters use percentage points (5.0 means 5%).
+ranges, reviewed defaults and source metadata. Values are stored in the unit
+declared by the registry; percentage parameters use percentage points
+(5.0 means 5%).
 
 No financial calculations live here.
 """
@@ -14,10 +15,11 @@ import re
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = "0.1"
+SCHEMA_VERSION = "0.2"
 DEFAULT_REGISTRY_PATH = (
     Path(__file__).resolve().parent.parent / "data" / "defaults.toml"
 )
@@ -51,12 +53,15 @@ class Parameter:
     min: Value
     max: Value
     note: str
+    source: str
+    source_url: str
 
 
 @dataclass(frozen=True)
 class Registry:
     schema_version: str
     status: str
+    reviewed: str
     parameters: tuple[Parameter, ...]
 
     @property
@@ -125,6 +130,21 @@ def _parameter_from_mapping(raw: Any, position: int) -> Parameter:
             f"parameter {parameter_id!r}: default must be within [min, max]"
         )
 
+    source = raw.get("source")
+    if not isinstance(source, str) or not source.strip():
+        raise SchemaError(
+            f"parameter {parameter_id!r}: source must be a non-empty string"
+        )
+    source_url = raw.get("source_url", "")
+    if not isinstance(source_url, str):
+        raise SchemaError(
+            f"parameter {parameter_id!r}: source_url must be a string"
+        )
+    if source_url and not source_url.startswith(("https://", "http://")):
+        raise SchemaError(
+            f"parameter {parameter_id!r}: source_url must be an http(s) URL"
+        )
+
     return Parameter(
         id=parameter_id,
         category=text_fields["category"],
@@ -135,6 +155,8 @@ def _parameter_from_mapping(raw: Any, position: int) -> Parameter:
         min=lower,
         max=upper,
         note=text_fields["note"],
+        source=source,
+        source_url=source_url,
     )
 
 
@@ -155,6 +177,14 @@ def load_registry(path: str | Path | None = None) -> Registry:
     if not isinstance(status, str) or not status.strip():
         raise SchemaError("status must be a non-empty string")
 
+    reviewed = data.get("reviewed")
+    if not isinstance(reviewed, str):
+        raise SchemaError("reviewed must be an ISO date string")
+    try:
+        date.fromisoformat(reviewed)
+    except ValueError:
+        raise SchemaError("reviewed must be an ISO date in YYYY-MM-DD format") from None
+
     raw_parameters = data.get("parameters")
     if not isinstance(raw_parameters, list) or not raw_parameters:
         raise SchemaError("parameters must be a non-empty array of tables")
@@ -171,6 +201,7 @@ def load_registry(path: str | Path | None = None) -> Registry:
     return Registry(
         schema_version=schema_version,
         status=status,
+        reviewed=reviewed,
         parameters=tuple(parameters),
     )
 

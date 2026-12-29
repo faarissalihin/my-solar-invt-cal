@@ -1,16 +1,18 @@
 # Parameter registry for the Malaysia Solar Investment Calculator.
 #
-# Schema 0.1 is the Phase 0 model contract. IDs are stable: rename or change
-# the meaning of a parameter only with a schema version bump.
+# Schema 0.2 adds per-parameter source metadata to the schema 0.1 model
+# contract. IDs are stable: rename or change the meaning of a parameter only
+# with a schema version bump.
 #
-# Values here are PROVISIONAL synthetic defaults for development. They have not
-# been sourced or verified as Malaysian market benchmarks. Phase 3 replaces or
-# confirms them with dated sources before the public release.
+# Defaults are an illustrative 30 MWp example reviewed on 2026-12-29. Each
+# parameter states whether it is sourced or an author planning assumption.
+# Full references are in docs/sources.md. These are not investment advice.
 #
 # Units are fixed. Percentage parameters are percentage points: 5.0 means 5%.
 
-schema_version = "0.1"
-status = "provisional"
+schema_version = "0.2"
+status = "reviewed"
+reviewed = "2026-12-29"
 
 # --- Plant ---------------------------------------------------------------
 
@@ -24,6 +26,8 @@ default = 30.0
 min = 1.0
 max = 500.0
 note = "Nameplate DC capacity. The default is a synthetic example, not a real project."
+source = "Synthetic example sized at 30 MWp, matching the scale of the ERS Energy worked example. Not a real project."
+source_url = "https://ers.my/investment-structuring"
 
 [[parameters]]
 id = "ppa_term_years"
@@ -35,6 +39,8 @@ default = 21
 min = 10
 max = 30
 note = "Operating years 1 to N. There is no post-PPA revenue, residual value or terminal value."
+source = "Suruhanjaya Tenaga LSS guidelines: 21-year SPPA with a fixed energy rate; LSS5 PPAs are 21 years."
+source_url = "https://st.gov.my/sites/default/files/2026-02/Guidelines-on-Large-Scale-Solar-PV-Plant-for-Connection-to-Electricity-Network.pdf"
 
 # --- Energy --------------------------------------------------------------
 
@@ -48,6 +54,8 @@ default = 1350.0
 min = 800.0
 max = 2000.0
 note = "Year-1 yield after PR, system losses, availability and DC/AC clipping. Do not deduct these losses again."
+source = "ERS Energy (2026): indicative 1,200-1,350 kWh/kWp/year in Peninsular Malaysia; the default uses the top of that range."
+source_url = "https://ers.my/investment-structuring"
 
 [[parameters]]
 id = "degradation_rate_pct_per_year"
@@ -59,6 +67,8 @@ default = 0.5
 min = 0.0
 max = 2.0
 note = "Year 1 uses the undegraded yield; each later year compounds the loss by this rate."
+source = "Jordan and Kurtz (2012), NREL analytical review: median degradation 0.5%/year across reported field rates."
+source_url = "https://www.osti.gov/biblio/1045052"
 
 # --- Revenue -------------------------------------------------------------
 
@@ -68,10 +78,12 @@ category = "Revenue"
 label = "Flat PPA tariff"
 unit = "RM/kWh"
 kind = "float"
-default = 0.28
+default = 0.16
 min = 0.05
 max = 0.60
 note = "Fixed nominal tariff for every operating year. No tariff escalation and no merchant sales."
+source = "The Star (27 Sep 2025): LSS5 and LSS5+ tariffs ranged 13.75-18 sen/kWh; 16 sen is a mid-range planning value."
+source_url = "https://www.thestar.com.my/business/business-news/2025/09/27/undercurrents-in-solar-wave"
 
 # --- CAPEX ---------------------------------------------------------------
 
@@ -81,10 +93,12 @@ category = "CAPEX"
 label = "Turnkey EPC cost"
 unit = "RM/Wp"
 kind = "float"
-default = 2.50
+default = 1.30
 min = 0.50
 max = 10.00
 note = "Engineering, procurement and construction cost per Wp of DC capacity."
+source = "Planning allocation calibrated so total project cost is about RM2.3m/MWac at a 1.3 DC/AC ratio (RHB Research via The Star, 1 Jan 2025). The EPC share is a planning assumption."
+source_url = "https://www.thestar.com.my/business/business-news/2025/01/01/positive-outlook-for-samaiden-on-ec-selection"
 
 [[parameters]]
 id = "grid_connection_cost_rm_per_wp"
@@ -92,10 +106,12 @@ category = "CAPEX"
 label = "Grid connection cost"
 unit = "RM/Wp"
 kind = "float"
-default = 0.25
+default = 0.20
 min = 0.00
 max = 5.00
 note = "Grid connection, substation and interconnection works per Wp of DC capacity."
+source = "Author planning assumption within the RHB Research project-cost envelope of about RM2.3m/MWac (The Star, 1 Jan 2025)."
+source_url = "https://www.thestar.com.my/business/business-news/2025/01/01/positive-outlook-for-samaiden-on-ec-selection"
 
 [[parameters]]
 id = "development_cost_rm_per_wp"
@@ -103,10 +119,12 @@ category = "CAPEX"
 label = "Development and owner's costs"
 unit = "RM/Wp"
 kind = "float"
-default = 0.20
+default = 0.15
 min = 0.00
 max = 5.00
 note = "Development, permitting, legal and owner's costs per Wp of DC capacity."
+source = "Author planning assumption within the RHB Research project-cost envelope of about RM2.3m/MWac (The Star, 1 Jan 2025)."
+source_url = "https://www.thestar.com.my/business/business-news/2025/01/01/positive-outlook-for-samaiden-on-ec-selection"
 
 [[parameters]]
 id = "contingency_pct"
@@ -118,6 +136,7 @@ default = 5.0
 min = 0.0
 max = 25.0
 note = "Applied to EPC plus grid connection plus development cost."
+source = "Author planning assumption."
 
 [[parameters]]
 id = "financing_cost_pct"
@@ -129,6 +148,7 @@ default = 3.0
 min = 0.0
 max = 15.0
 note = "Upfront financing fees and interest during construction, applied to initial debt. Zero when gearing is zero."
+source = "Author planning assumption."
 
 # --- OPEX ----------------------------------------------------------------
 
@@ -138,10 +158,12 @@ category = "OPEX"
 label = "Fixed O&M cost"
 unit = "RM/MWp/year"
 kind = "float"
-default = 25000.0
+default = 15000.0
 min = 0.0
 max = 200000.0
 note = "Year-1 fixed operating and maintenance cost per MWp of DC capacity."
+source = "Author planning assumption informed by the RM30/kWp/year all-in OPEX in Ismail et al. (2026), a Malaysian C&I rooftop case study."
+source_url = "https://doi.org/10.30880/ijie.2026.18.02.017"
 
 [[parameters]]
 id = "land_and_admin_cost_rm_per_mwp_year"
@@ -149,10 +171,12 @@ category = "OPEX"
 label = "Land lease, asset management and other fixed costs"
 unit = "RM/MWp/year"
 kind = "float"
-default = 15000.0
+default = 10000.0
 min = 0.0
 max = 200000.0
 note = "Year-1 fixed cost per MWp of DC capacity, excluding insurance."
+source = "Author planning assumption informed by the RM30/kWp/year all-in OPEX in Ismail et al. (2026), a Malaysian C&I rooftop case study."
+source_url = "https://doi.org/10.30880/ijie.2026.18.02.017"
 
 [[parameters]]
 id = "insurance_pct_of_project_cost_per_year"
@@ -164,6 +188,7 @@ default = 0.30
 min = 0.0
 max = 2.0
 note = "Year-1 annual premium as a percentage of total project cost."
+source = "Author planning assumption."
 
 [[parameters]]
 id = "opex_inflation_pct_per_year"
@@ -175,6 +200,7 @@ default = 2.5
 min = 0.0
 max = 10.0
 note = "Annual escalation applied to all OPEX lines and to the replacement cost."
+source = "Author planning assumption."
 
 [[parameters]]
 id = "replacement_cost_rm_per_mwp"
@@ -182,10 +208,11 @@ category = "OPEX"
 label = "Major replacement cost"
 unit = "RM/MWp (year-1 RM)"
 kind = "float"
-default = 100000.0
+default = 75000.0
 min = 0.0
 max = 2000000.0
 note = "Cost of a major replacement such as inverters, in year-1 RM per MWp of DC capacity, funded through an annual reserve. Set to zero to disable."
+source = "Author planning assumption."
 
 [[parameters]]
 id = "replacement_interval_years"
@@ -193,10 +220,12 @@ category = "OPEX"
 label = "Major replacement interval"
 unit = "years"
 kind = "int"
-default = 13
+default = 15
 min = 5
 max = 25
-note = "Replacements occur in every operating year that is a multiple of this interval (for example, years 13 and 26). Each cost is funded by equal annual reserve contributions over the preceding interval."
+note = "Replacements occur in every operating year that is a multiple of this interval (for example, years 15 and 30). Each cost is funded by equal annual reserve contributions over the preceding interval."
+source = "Ilham et al. (2026) assume inverters are replaced every 15 years in a 21-year solar PV project."
+source_url = "https://doi.org/10.69650/rast.2026.265437"
 
 # --- Financing -----------------------------------------------------------
 
@@ -206,10 +235,12 @@ category = "Financing"
 label = "Debt gearing"
 unit = "% of total project cost"
 kind = "float"
-default = 50.0
+default = 75.0
 min = 0.0
 max = 90.0
 note = "Initial debt as a percentage of total project cost, including financing fees and IDC. Zero means all-equity."
+source = "ERS Energy (2026) worked example: 25% equity / 75% debt; typical project finance LTV 70-80%."
+source_url = "https://ers.my/investment-structuring"
 
 [[parameters]]
 id = "interest_rate_pct_per_year"
@@ -217,10 +248,12 @@ category = "Financing"
 label = "Interest rate"
 unit = "%/year"
 kind = "float"
-default = 6.0
+default = 5.5
 min = 0.0
 max = 20.0
 note = "Fixed nominal annual rate on the opening debt balance."
+source = "ERS Energy (2026) illustrative 30 MWp project: about 5.5% p.a. 18-year non-recourse project finance."
+source_url = "https://ers.my/investment-structuring"
 
 [[parameters]]
 id = "debt_tenor_years"
@@ -228,10 +261,12 @@ category = "Financing"
 label = "Debt tenor"
 unit = "years"
 kind = "int"
-default = 15
+default = 18
 min = 1
 max = 30
 note = "Number of equal annual instalments starting in operating year 1. Must not exceed the PPA term."
+source = "ERS Energy (2026) illustrative 30 MWp project: 18-year non-recourse project finance."
+source_url = "https://ers.my/investment-structuring"
 
 [[parameters]]
 id = "dscr_covenant_x"
@@ -243,6 +278,8 @@ default = 1.20
 min = 1.00
 max = 2.00
 note = "Warning threshold for minimum DSCR. It does not change cash flows, trigger a default or create a reserve."
+source = "Author planning assumption for a display-only warning threshold; ERS Energy (2026) cites average DSCR of at least 1.3x."
+source_url = "https://ers.my/investment-structuring"
 
 # --- Economics -----------------------------------------------------------
 
@@ -256,6 +293,8 @@ default = 8.0
 min = 0.0
 max = 30.0
 note = "Nominal pre-tax discount rate for project NPV and LCOE."
+source = "RHB Research assumes an 8% project IRR for an LSS5 project (The Star, 1 Jan 2025)."
+source_url = "https://www.thestar.com.my/business/business-news/2025/01/01/positive-outlook-for-samaiden-on-ec-selection"
 
 [[parameters]]
 id = "equity_hurdle_rate_pct"
@@ -267,3 +306,5 @@ default = 12.0
 min = 0.0
 max = 40.0
 note = "Target equity IRR used to calculate the breakeven tariff that meets the hurdle."
+source = "Upper end of the 8.5-12% indicative equity IRR range for Malaysian LSS projects (ERS Energy, 2026)."
+source_url = "https://ers.my/investment-structuring"

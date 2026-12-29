@@ -17,9 +17,9 @@ from solar_calc.assumptions import (
     load_registry,
 )
 from solar_calc.engine import ModelResult, run_model
-from solar_calc.scenarios import SCENARIOS_BY_ID, Scenario, apply_scenario
+from solar_calc.excel_export import build_excel_report
+from solar_calc.scenarios import SCENARIOS_BY_ID, apply_scenario, overlay_text
 from solar_calc.sensitivity import (
-    SHOCKS_BY_ID,
     TornadoResult,
     TwoWayTable,
     tornado,
@@ -135,17 +135,6 @@ def swing_text(value: float | None, metric: str) -> str:
 
 def change_label(change: float) -> str:
     return "0%" if abs(change) < 1e-9 else f"{change:+g}%"
-
-
-def overlay_text(scenario: Scenario) -> str:
-    if not scenario.overlays:
-        return "No overlay; inputs are used as entered."
-    parts = []
-    for overlay in scenario.overlays:
-        shock = SHOCKS_BY_ID[overlay.shock_id]
-        suffix = "%" if shock.kind == "relative_pct" else " pp"
-        parts.append(f"{shock.label} {overlay.change:+g}{suffix}")
-    return ", ".join(parts)
 
 
 def cash_flow_frame(result: ModelResult) -> pd.DataFrame:
@@ -373,8 +362,10 @@ st.caption(
     "a flat-tariff PPA in Malaysia."
 )
 st.info(
-    "Defaults are provisional synthetic values, not Malaysian market "
-    "benchmarks. This is a pre-tax screening tool, not a bankable model."
+    f"Default assumptions are an illustrative 30 MWp example reviewed on "
+    f"{registry.reviewed}. Benchmarks are sourced where available; items "
+    "labelled as planning assumptions are not market data. This is a pre-tax "
+    "screening tool, not a bankable model."
 )
 
 with st.sidebar:
@@ -420,6 +411,27 @@ capital = result.capital
 active_tariff = active_values["ppa_tariff_rm_per_kwh"]
 covenant = active_values["dscr_covenant_x"]
 hurdle = active_values["equity_hurdle_rate_pct"]
+
+export_metric = st.session_state.get("sensitivity_metric", "project_npv")
+if export_metric not in METRIC_SPECS:
+    export_metric = "project_npv"
+excel_report = build_excel_report(base_values, registry, scenario, export_metric)
+download_col, download_note_col = st.columns([1, 3])
+with download_col:
+    st.download_button(
+        "Download Excel report",
+        data=excel_report,
+        file_name=f"malaysia-solar-investment-{scenario.id}-{export_metric}.xlsx",
+        mime=(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        ),
+        key="download_excel",
+    )
+with download_note_col:
+    st.caption(
+        "Excel snapshot for the active scenario and selected sensitivity "
+        "metric. The workbook contains values, not formulas."
+    )
 
 summary_tab, cashflow_tab, sensitivity_tab, method_tab = st.tabs(
     ["Summary", "Cash flow", "Sensitivity", "Method & sources"]
@@ -571,8 +583,10 @@ with sensitivity_tab:
 with method_tab:
     st.subheader("Active assumptions")
     st.caption(
-        "Active values include the selected scenario overlay. Registry "
-        "defaults remain provisional synthetic values."
+        f"Registry schema {registry.schema_version}; status {registry.status}; "
+        f"last reviewed {registry.reviewed}. Active values include the selected "
+        "scenario overlay. Planning assumptions are labelled in the Source "
+        "column; full references are in docs/sources.md."
     )
     assumption_rows = [
         {
@@ -581,6 +595,8 @@ with method_tab:
             "Unit": parameter.unit,
             "Base": compact_number(base_values[parameter.id]),
             "Active": compact_number(active_values[parameter.id]),
+            "Source": parameter.source,
+            "Source URL": parameter.source_url,
             "Note": parameter.note,
         }
         for parameter in registry.parameters

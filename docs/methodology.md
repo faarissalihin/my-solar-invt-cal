@@ -1,6 +1,6 @@
 # Methodology
 
-> **Status: implemented (engine Phase 1, Streamlit UI Phase 2).** The engine in [`solar_calc/`](../solar_calc/) implements these rules. Parameter IDs refer to [`data/defaults.toml`](../data/defaults.toml). The registry is the source of truth for units, ranges and defaults; this document is the source of truth for how those parameters are used.
+> **Status: v0.1.0 (Phase 3).** The engine in [`solar_calc/`](../solar_calc/), the Streamlit app and the Excel report export implement these rules. Parameter IDs refer to [`data/defaults.toml`](../data/defaults.toml). The registry is the source of truth for units, ranges and defaults; this document is the source of truth for how those parameters are used. References and planning-assumption notes are in [`docs/sources.md`](sources.md).
 
 ## 1. Scope
 
@@ -19,13 +19,15 @@ The model screens a single grid-connected solar farm selling all output under a 
 
 ## 3. Parameter contract
 
-`data/defaults.toml` defines every input with a stable `id`, category, label, unit, type, allowed range and provisional default. `load_registry` rejects a malformed registry. `validate_values` checks completeness, types, finiteness, ranges and cross-field rules before any calculation.
+`data/defaults.toml` defines every input with a stable `id`, category, label, unit, type, allowed range, reviewed default and source metadata. `load_registry` rejects a malformed registry. `validate_values` checks completeness, types, finiteness, ranges and cross-field rules before any calculation.
 
-Cross-field rule in schema 0.1:
+Every parameter also records a `source` and, where one exists, a `source_url`. Parameters without a URL are author planning assumptions, not market data.
+
+Cross-field rule in schema 0.2:
 
 - `debt_tenor_years` must not exceed `ppa_term_years`.
 
-Defaults in schema 0.1 are synthetic placeholders for development. They will be replaced or confirmed with dated sources before the first public release.
+Schema 0.2 defaults are a reviewed illustrative example (reviewed 2026-12-29), not project-specific advice. See [docs/sources.md](sources.md) for the references, conversions and planning assumptions.
 
 ## 4. Generation and revenue
 
@@ -273,5 +275,6 @@ Scenario overlays use the same shock definitions as the tornado.
 ## 12. Governance and future Excel import
 
 - Parameter IDs, units and meanings are stable. A change of meaning requires a new ID and a schema version bump.
-- Defaults remain `status = "provisional"` until sourced and dated.
+- Defaults carry `status = "reviewed"` and a review date. Every parameter must state a source; parameters with no public benchmark are labelled as planning assumptions and have no `source_url`.
+- In `v0.1.0`, `solar_calc.excel_export` produces a value-only snapshot workbook with Summary, Assumptions, Cash Flow, Debt Schedule and Sensitivity sheets. It is a report, not a second calculation model.
 - A future Excel import (after `v0.1.0`) will read values by parameter ID from a generated template, validate them with the same rules and populate the same UI inputs. Excel remains an input container; no financial formula in a workbook is evaluated by the system.

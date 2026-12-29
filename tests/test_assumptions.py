@@ -12,7 +12,9 @@ from solar_calc.assumptions import (
     validate_values,
 )
 
-REGISTRY_HEADER = 'schema_version = "0.1"\nstatus = "test"\n'
+REGISTRY_HEADER = (
+    'schema_version = "0.2"\nstatus = "test"\nreviewed = "2026-12-29"\n'
+)
 
 REGISTRY_ENTRY = """
 [[parameters]]
@@ -25,6 +27,7 @@ default = {default}
 min = {min}
 max = {max}
 note = "Test parameter"
+source = "Test source"
 """
 
 
@@ -42,8 +45,9 @@ def write_registry(tmp_path: Path, *entries: str) -> Path:
 def test_registry_locks_ids_order_and_categories(registry: Registry) -> None:
     ids = [parameter.id for parameter in registry.parameters]
     assert len(ids) == len(set(ids)) == 22
-    assert registry.schema_version == "0.1"
-    assert registry.status == "provisional"
+    assert registry.schema_version == "0.2"
+    assert registry.status == "reviewed"
+    assert registry.reviewed == "2026-12-29"
     assert ids[0] == "capacity_mwp"
     assert ids[-1] == "equity_hurdle_rate_pct"
     assert list(dict.fromkeys(p.category for p in registry.parameters)) == [
@@ -57,8 +61,16 @@ def test_registry_locks_ids_order_and_categories(registry: Registry) -> None:
     ]
 
 
-def test_provisional_defaults_satisfy_the_contract(registry: Registry) -> None:
+def test_defaults_satisfy_the_contract(registry: Registry) -> None:
     assert validate_values(registry.defaults, registry) == registry.defaults
+
+
+def test_every_parameter_declares_its_source(registry: Registry) -> None:
+    for parameter in registry.parameters:
+        assert parameter.source.strip()
+        assert parameter.source_url == "" or parameter.source_url.startswith(
+            ("https://", "http://")
+        )
 
 
 def test_missing_and_unknown_parameters_are_reported(registry: Registry) -> None:
@@ -157,3 +169,35 @@ def test_registry_rejects_a_default_outside_its_range(tmp_path: Path) -> None:
 
     with pytest.raises(SchemaError, match="default must be within"):
         load_registry(write_registry(tmp_path, entry))
+
+
+def test_registry_rejects_missing_source(tmp_path: Path) -> None:
+    entry = REGISTRY_ENTRY.format(
+        id="sample", kind="float", default="1.0", min="0.0", max="2.0"
+    ).replace('source = "Test source"\n', "")
+
+    with pytest.raises(SchemaError, match="source must be a non-empty string"):
+        load_registry(write_registry(tmp_path, entry))
+
+
+def test_registry_rejects_invalid_source_url(tmp_path: Path) -> None:
+    entry = REGISTRY_ENTRY.format(
+        id="sample", kind="float", default="1.0", min="0.0", max="2.0"
+    ) + 'source_url = "ftp://example.com/source"\n'
+
+    with pytest.raises(SchemaError, match="source_url must be an http"):
+        load_registry(write_registry(tmp_path, entry))
+
+
+def test_registry_rejects_invalid_reviewed_date(tmp_path: Path) -> None:
+    entry = REGISTRY_ENTRY.format(
+        id="sample", kind="float", default="1.0", min="0.0", max="2.0"
+    )
+    path = tmp_path / "registry.toml"
+    path.write_text(
+        REGISTRY_HEADER.replace("2026-12-29", "29-12-2026") + entry,
+        encoding="utf-8",
+    )
+
+    with pytest.raises(SchemaError, match="ISO date"):
+        load_registry(path)

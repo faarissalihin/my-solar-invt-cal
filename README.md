@@ -4,7 +4,7 @@
 
 A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia selling electricity under a power purchase agreement (PPA).
 
-> **Status: Phase 2 complete — Streamlit app.** The Python engine, sensitivity analysis and scenarios are implemented and tested, and the Streamlit app exposes all inputs, four result tabs, charts and sensitivity tables. Excel export, sourced defaults and the public `v0.1.0` release are Phase 3.
+> **Status: v0.1.0 — Phase 3 complete.** The Python engine, Streamlit app, sensitivity analysis, scenarios and Excel report export are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
 
 ## Purpose
 
@@ -16,7 +16,7 @@ Estimate whether a proposed solar farm can support a viable investment by projec
 - pre-tax project and equity returns;
 - sensitivity to electricity price and other key assumptions.
 
-Python is the single calculation engine. Streamlit provides the interactive browser UI, and Excel will be a generated report in Phase 3, not a second model.
+Python is the single calculation engine. Streamlit provides the interactive browser UI, and Excel is a generated report snapshot, not a second model.
 
 ## Scope
 
@@ -24,20 +24,23 @@ One grid-connected solar farm, annual resolution, evaluation horizon equal to th
 
 Excluded: C&I rooftop/NEM, batteries, merchant revenue, post-PPA revenue, residual value, tax and incentives, working capital, Monte Carlo and hourly/GIS simulation.
 
-Read [docs/methodology.md](docs/methodology.md) for definitions and formulas. The [parameter registry](data/defaults.toml) holds stable parameter IDs, units, ranges and provisional defaults.
+Read [docs/methodology.md](docs/methodology.md) for definitions and formulas, and [docs/sources.md](docs/sources.md) for references and planning-assumption notes. The [parameter registry](data/defaults.toml) holds stable parameter IDs, units, ranges, reviewed defaults and source metadata.
 
-## Planned deliverables
+## Roadmap
 
 - [x] Phase 0 — repository skeleton, parameter contract, modelling conventions
 - [x] Phase 1 — calculation engine, sensitivity, scenarios and tests
 - [x] Phase 2 — Streamlit app with scenarios, cash-flow charts and sensitivity tabs
-- [ ] Phase 3 — Excel report export, sourced documentation and public `v0.1.0`
-
-The Excel assumption import is a future enhancement, not part of `v0.1.0`.
+- [x] Phase 3 — Excel report export, reviewed defaults and sources, public `v0.1.0`
+- [ ] Phase 4 — hosted Streamlit demo (optional)
+- [ ] Phase 5 — import assumptions from an Excel template and feedback-driven additions (future)
 
 ## Run the app
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
 streamlit run app.py
 ```
 
@@ -48,13 +51,33 @@ The main area has a Base/Conservative/Optimistic scenario selector and four tabs
 - **Summary** — headline metrics, DSCR warnings and breakeven tariff comparison.
 - **Cash flow** — cumulative project/equity cash flow, DSCR against the covenant, and the annual cash-flow table.
 - **Sensitivity** — tornado chart, ranked table and two-way tables for tariff × CAPEX and tariff × yield.
-- **Method & sources** — active assumptions, method summary and exclusions.
+- **Method & sources** — active assumptions, registry source metadata, method summary and exclusions.
 
-The app does not export Excel yet; that is Phase 3.
+### Excel report
+
+The **Download Excel report** button creates a snapshot for the active scenario and the selected sensitivity metric. The workbook has five sheets:
+
+1. **Summary** — scenario, key metrics, capital structure and notes.
+2. **Assumptions** — every parameter with ID, unit, base value, active value, source URL and note.
+3. **Cash Flow** — annual energy, revenue, costs, reserve, CFADS, debt service, DSCR and free cash flow.
+4. **Debt Schedule** — opening balance, interest, principal, closing balance, CFADS and DSCR.
+5. **Sensitivity** — one-way tornado results and both two-way tables.
+
+The workbook contains values only, not formulas. Importing assumptions from an Excel template is a future enhancement, not part of `v0.1.0`.
+
+A pre-generated example is at [`examples/base_case.xlsx`](examples/base_case.xlsx); see [`examples/README.md`](examples/README.md).
+
+## Data and sources
+
+The default case is synthetic. Public benchmarks (LSS tariffs, capex envelope, specific yield, degradation, replacement interval, debt terms, discount rate and equity hurdle) are cited in [docs/sources.md](docs/sources.md). Parameters without a public benchmark are explicitly recorded as **author planning assumptions** in the registry and the Excel Assumptions sheet. They are not a substitute for project due diligence.
+
+## Example default result
+
+At the reviewed defaults in the Base scenario: total project cost RM53.17 million, first-year energy 40,500 MWh, project NPV −RM2.59 million at an 8% discount rate, project IRR 7.32%, equity IRR 10.85%, LCOE RM0.1666/kWh and minimum DSCR 1.28x. These are outputs of the illustrative inputs, not forecasts.
 
 ## Engine
 
-The engine has no runtime dependencies beyond the standard library; only the Streamlit app depends on Streamlit.
+The engine has no runtime dependencies beyond the standard library; the Streamlit app uses Streamlit and the Excel export uses openpyxl.
 
 ```python
 from solar_calc.assumptions import load_registry
@@ -65,24 +88,20 @@ result = run_model(registry.defaults, registry)
 print(result.metrics)
 ```
 
-It returns capital costs, annual cash-flow and debt-schedule rows, project and equity IRRs, NPV, LCOE, DSCR, payback, equity multiple and breakeven tariffs. `solar_calc.sensitivity` provides tornado and two-way tables; `solar_calc.scenarios` provides the Base, Conservative and Optimistic overlays.
+It returns capital costs, annual cash-flow and debt-schedule rows, project and equity IRRs, NPV, LCOE, DSCR, payback, equity multiple and breakeven tariffs. `solar_calc.sensitivity` provides tornado and two-way tables, `solar_calc.scenarios` provides the Base, Conservative and Optimistic overlays, and `solar_calc.excel_export` builds the Excel snapshot.
 
 ## Development
 
 Python 3.11 or newer is required.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 ```
 
-The engine has no runtime dependencies outside the Python standard library.
-
 ## Disclaimer
 
-This is a screening tool and not investment, tax, legal or engineering advice. It is not a bankable financial model.
+This is a screening tool and not investment, tax, legal or engineering advice. It is not a bankable financial model. Defaults, benchmarks and outputs are illustrative and must be verified before any investment decision.
 
 ## License
 

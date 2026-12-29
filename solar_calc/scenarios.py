@@ -61,6 +61,18 @@ SCENARIOS: tuple[Scenario, ...] = (
 SCENARIOS_BY_ID = {scenario.id: scenario for scenario in SCENARIOS}
 
 
+def overlay_text(scenario: Scenario) -> str:
+    """Return a short human-readable summary of the scenario overlays."""
+    if not scenario.overlays:
+        return "No overlay; inputs are used as entered."
+    parts = []
+    for overlay in scenario.overlays:
+        shock = SHOCKS_BY_ID[overlay.shock_id]
+        suffix = "%" if shock.kind == "relative_pct" else " pp"
+        parts.append(f"{shock.label} {overlay.change:+g}{suffix}")
+    return ", ".join(parts)
+
+
 def apply_scenario(
     base_values: Mapping[str, Any],
     scenario: Scenario,
