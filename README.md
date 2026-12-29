@@ -28,6 +28,27 @@ Excluded: C&I rooftop/NEM, batteries, merchant revenue, post-PPA revenue, residu
 
 Read [docs/methodology.md](docs/methodology.md) for definitions and formulas, and [docs/sources.md](docs/sources.md) for references and planning-assumption notes. The [parameter registry](data/defaults.toml) holds stable parameter IDs, units, ranges, reviewed defaults and source metadata.
 
+## Limitations and V2 scope
+
+The model is intentionally a **pre-feasibility screening tool**, not a bankable financial model for final financing approval. Its scope is one grid-connected solar farm, annual resolution, a flat-tariff PPA, user-supplied specific yield, pre-tax cash flows, no battery storage, no NEM/C&I rooftop, no merchant revenue, no weather/GIS simulation, no tax or incentives and no Monte Carlo simulation. These boundaries are deliberate and match the original POC plan; the project is complete at `v0.2.3` for that scope.
+
+Two points must always be kept in mind:
+
+- **Returns are pre-tax.** Do not compare them directly with an investor's after-tax return target. Tax and incentives are not modelled in the POC and are planned for V2.
+- **Specific yield is a user assumption**, not the result of an independent energy-yield study. An independent P50/P90 energy-yield assessment is planned for V2.
+
+### When further work is needed (V2)
+
+Further development is warranted only if the goal changes from screening to a financing or final investment-approval model. V2 is expected to cover:
+
+- tax and incentives, including capital allowances and their effect on after-tax returns;
+- an independent energy-yield basis: hourly/weather-based simulation or an external yield study, P50/P90 uncertainty and, where useful, Monte Carlo analysis;
+- detailed PPA terms and post-PPA assumptions;
+- a fuller financing structure: debt service reserve, covenants, cash waterfall, refinancing and other lender requirements;
+- any wider asset scope agreed for V2, such as battery storage, C&I/rooftop NEM or merchant revenue, if those become relevant.
+
+None of these are part of the POC or `v0.2.3`; they will be developed in V2 when the project moves toward a bankable financing model. Until then, use this tool for early screening only and verify inputs, tax treatment and energy yield independently before any investment decision.
+
 ## Roadmap
 
 - [x] Phase 0 — repository skeleton, parameter contract, modelling conventions
@@ -36,6 +57,7 @@ Read [docs/methodology.md](docs/methodology.md) for definitions and formulas, an
 - [x] Phase 3 — Excel report export, reviewed defaults and sources, public `v0.1.0`
 - [x] Phase 4 — hosted Streamlit demo at <https://my-solar-invt-cal.streamlit.app/>
 - [x] Phase 5 — import assumptions from an Excel template; further feedback-driven additions remain open
+- [ ] V2 (future, not started) — bankable-model extensions: tax and incentives, P50/P90 energy yield, detailed PPA terms and a fuller financing structure; only if the goal changes to financing approval
 
 ## Run the app
 
