@@ -32,7 +32,7 @@ Read [docs/methodology.md](docs/methodology.md) for definitions and formulas, an
 - [x] Phase 1 — calculation engine, sensitivity, scenarios and tests
 - [x] Phase 2 — Streamlit app with scenarios, cash-flow charts and sensitivity tabs
 - [x] Phase 3 — Excel report export, reviewed defaults and sources, public `v0.1.0`
-- [ ] Phase 4 — hosted Streamlit demo (optional)
+- [ ] Phase 4 — hosted Streamlit demo (deployment files ready; hosted URL pending account verification and deploy)
 - [ ] Phase 5 — import assumptions from an Excel template and feedback-driven additions (future)
 
 ## Run the app
@@ -66,6 +66,10 @@ The **Download Excel report** button creates a snapshot for the active scenario 
 The workbook contains values only, not formulas. Importing assumptions from an Excel template is a future enhancement, not part of `v0.1.0`.
 
 A pre-generated example is at [`examples/base_case.xlsx`](examples/base_case.xlsx); see [`examples/README.md`](examples/README.md).
+
+## Hosted demo
+
+The repository is ready for Streamlit Community Cloud: runtime pins are in [`requirements.txt`](requirements.txt) and the deployment checklist is in [`docs/deployment.md`](docs/deployment.md). The public `*.streamlit.app` URL is pending account verification and the first deployment; it will be added here and in the repository's Website field once live.
 
 ## Data and sources
 

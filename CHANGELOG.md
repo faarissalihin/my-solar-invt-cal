@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Added
+
+- `requirements.txt` with pinned runtime dependencies for Streamlit Community Cloud.
+- `docs/deployment.md` with deployment steps, post-deploy checks, update behaviour and troubleshooting.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
