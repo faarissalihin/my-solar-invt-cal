@@ -50,6 +50,7 @@ _HEADER_FONT = Font(bold=True, color="FFFFFF")
 _HEADER_FILL = PatternFill("solid", fgColor="1F4E78")
 _LINK_FONT = Font(color="0563C1", underline="single")
 _WRAP_TOP = Alignment(wrap_text=True, vertical="top")
+_NO_WRAP = Alignment(wrap_text=False)
 _CENTER = Alignment(horizontal="center", vertical="center")
 
 
@@ -118,8 +119,7 @@ def _write_summary(
         + DISCLAIMER
     )
     ws["A2"].font = _NOTE_FONT
-    ws["A2"].alignment = _WRAP_TOP
-    ws.row_dimensions[2].height = 28
+    ws["A2"].alignment = _NO_WRAP
 
     meta = [
         ("Scenario", scenario.label),
@@ -133,9 +133,9 @@ def _write_summary(
         ws.cell(row=row, column=1, value=label)
         cell = ws.cell(row=row, column=2, value=value)
         cell.alignment = _WRAP_TOP
-        if label == "Scenario overlay":
-            ws.row_dimensions[row].height = 30
         row += 1
+    ws["B5"].alignment = _NO_WRAP
+    ws["B6"].alignment = _NO_WRAP
 
     row += 1
     _section(ws, row, "Key metrics")
@@ -210,8 +210,7 @@ def _write_summary(
     ]
     for note in notes:
         cell = ws.cell(row=row, column=1, value=note)
-        cell.alignment = _WRAP_TOP
-        ws.row_dimensions[row].height = 28
+        cell.alignment = _NO_WRAP
         row += 1
 
     _set_widths(ws, {"A": 44, "B": 30, "C": 12})
@@ -231,7 +230,7 @@ def _write_assumptions(
         "Values are in the unit shown. Source metadata is recorded for every parameter."
     )
     ws["A2"].font = _NOTE_FONT
-    ws["A2"].alignment = _WRAP_TOP
+    ws["A2"].alignment = _NO_WRAP
 
     headers = [
         "Category",

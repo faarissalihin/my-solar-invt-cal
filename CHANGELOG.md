@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- Excel report formatting: disable wrap text on Summary `A2`, `B5`, `B6`, `A42`–`A45` and Assumptions `A2`; regenerated `examples/base_case.xlsx`.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

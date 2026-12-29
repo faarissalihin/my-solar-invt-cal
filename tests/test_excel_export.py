@@ -351,6 +351,24 @@ def test_zero_gearing_uses_na_for_dscr(registry: Registry) -> None:
     assert "No debt is modelled" in workbook["Debt Schedule"]["A6"].value
 
 
+def test_requested_cells_do_not_wrap_text(registry: Registry) -> None:
+    workbook = load_report(
+        build_excel_report(
+            dict(registry.defaults), registry, SCENARIOS_BY_ID["base"]
+        )
+    )
+    unwrapped = {
+        "Summary": ["A2", "B5", "B6", "A42", "A43", "A44", "A45"],
+        "Assumptions": ["A2"],
+    }
+    for sheet_name, coordinates in unwrapped.items():
+        sheet = workbook[sheet_name]
+        for coordinate in coordinates:
+            assert sheet[coordinate].alignment.wrap_text is not True
+    for row in (2, 5, 42, 43, 44, 45):
+        assert workbook["Summary"].row_dimensions[row].height is None
+
+
 def test_workbook_contains_no_formulas_and_rejects_unknown_metric(
     registry: Registry,
 ) -> None:
