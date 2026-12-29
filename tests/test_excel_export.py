@@ -8,7 +8,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from solar_calc.assumptions import Registry, load_registry
 from solar_calc.engine import run_model
-from solar_calc.excel_export import REPORT_FORMAT_VERSION, build_excel_report
+from solar_calc.excel_export import build_excel_report
 from solar_calc.scenarios import (
     SCENARIOS_BY_ID,
     apply_scenario,
@@ -63,7 +63,7 @@ def test_workbook_structure_summary_and_cash_flow(registry: Registry) -> None:
 
     summary = workbook["Summary"]
     assert summary["A1"].value == "Malaysia Solar Investment Calculator"
-    assert summary["D4"].value == f"Report format {REPORT_FORMAT_VERSION}"
+    assert summary["D4"].value is None
     assert summary.cell(row=find_label(summary, "Scenario"), column=2).value == "Base"
     assert (
         summary.cell(row=find_label(summary, "Scenario overlay"), column=2).value

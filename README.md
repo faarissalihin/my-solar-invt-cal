@@ -6,7 +6,7 @@ A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia s
 
 **Live demo:** <https://my-solar-invt-cal.streamlit.app/>
 
-> **Status: v0.2.1 — Phase 5 complete; hosted demo live.** The Python engine, Streamlit app, sensitivity analysis, scenarios, Excel report export and Excel assumption import are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
+> **Status: v0.2.2 — Phase 5 complete; hosted demo live.** The Python engine, Streamlit app, sensitivity analysis, scenarios, Excel report export and Excel assumption import are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
 
 ## Purpose
 

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [0.2.2] - 2026-12-29
+
+### Changed
+
+- Removed the diagnostic `Summary!D4` report-format marker from the Excel export; the app footer still shows the version.
+
 ## [0.2.1] - 2026-12-29
 
 ### Changed
@@ -40,6 +46,7 @@ All notable changes to this project are documented here.
 - Defaults are an illustrative 30 MWp example; several inputs are author planning assumptions, not market data.
 - Excel import of assumptions is deferred to a future release.
 
+[0.2.2]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.2
 [0.2.1]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.1
 [0.2.0]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.0
 [0.1.0]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.1.0

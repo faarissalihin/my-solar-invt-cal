@@ -24,8 +24,6 @@ from solar_calc.sensitivity import (
     two_way_table,
 )
 
-REPORT_FORMAT_VERSION = "2026-12-29b"
-
 DISCLAIMER = (
     "Screening tool only. Not investment, tax, legal or engineering advice "
     "and not a bankable financial model."
@@ -122,8 +120,6 @@ def _write_summary(
     )
     ws["A2"].font = _NOTE_FONT
     ws["A2"].alignment = _NO_WRAP
-    ws["D4"] = f"Report format {REPORT_FORMAT_VERSION}"
-    ws["D4"].font = _NOTE_FONT
 
     meta = [
         ("Scenario", scenario.label),

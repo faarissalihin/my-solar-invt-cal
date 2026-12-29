@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "malaysia-solar-investment-calculator"
-version = "0.2.1"
+version = "0.2.2"
 description = "Pre-feasibility cash-flow and sensitivity model for a grid-connected solar farm under a Malaysian PPA."
 readme = "README.md"
 requires-python = ">=3.11"
