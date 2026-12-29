@@ -2,10 +2,12 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-29
 
 ### Added
 
+- Excel assumption import: download a template pre-filled with current base inputs, edit the Value column, upload it, preview differences and apply atomically.
+- Import validation: schema version, parameter IDs, units, value ranges, cross-field rules, formulas, macros and file size.
 - `requirements.txt` with pinned runtime dependencies for Streamlit Community Cloud.
 - `docs/deployment.md` with deployment steps, post-deploy checks, update behaviour and troubleshooting.
 - Hosted public demo at <https://my-solar-invt-cal.streamlit.app/>.
@@ -31,4 +33,5 @@ All notable changes to this project are documented here.
 - Defaults are an illustrative 30 MWp example; several inputs are author planning assumptions, not market data.
 - Excel import of assumptions is deferred to a future release.
 
+[0.2.0]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.0
 [0.1.0]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.1.0

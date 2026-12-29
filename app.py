@@ -1,8 +1,8 @@
 """Streamlit app for the Malaysia Solar Investment Calculator.
 
 Phase 2 app: all 22 parameters in the sidebar, scenario selector, summary,
-annual cash flow, sensitivity tables and a method reference. Excel export is
-Phase 3.
+annual cash flow, sensitivity tables and a method reference. Phase 3 added
+Excel report export and Phase 5 adds assumption import from an Excel template.
 """
 
 from __future__ import annotations
@@ -18,6 +18,12 @@ from solar_calc.assumptions import (
 )
 from solar_calc.engine import ModelResult, run_model
 from solar_calc.excel_export import build_excel_report
+from solar_calc.excel_import import (
+    WorkbookImportError,
+    build_input_template,
+    diff_values,
+    read_input_workbook,
+)
 from solar_calc.scenarios import SCENARIOS_BY_ID, apply_scenario, overlay_text
 from solar_calc.sensitivity import (
     TornadoResult,
@@ -58,6 +64,8 @@ INPUT_SETTINGS: dict[str, tuple[float | int, str]] = {
 }
 
 OPEN_CATEGORIES = {"Plant", "Energy", "Revenue"}
+XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+IMPORT_UPLOAD_VERSION_KEY = "import_uploader_version"
 
 METRIC_SPECS: dict[str, dict[str, str]] = {
     "project_npv": {
@@ -354,6 +362,27 @@ def reset_inputs() -> None:
         st.session_state.pop(parameter.id, None)
     st.session_state.pop("scenario", None)
     st.session_state.pop("sensitivity_metric", None)
+    st.session_state.pop("import_flash", None)
+    st.session_state.pop("pending_import", None)
+    st.session_state[IMPORT_UPLOAD_VERSION_KEY] = (
+        st.session_state.get(IMPORT_UPLOAD_VERSION_KEY, 0) + 1
+    )
+
+
+def apply_pending_import() -> None:
+    pending = st.session_state.pop("pending_import", None)
+    if not pending:
+        return
+    for parameter_id, value in pending["values"].items():
+        st.session_state[parameter_id] = value
+    st.session_state["scenario"] = "base"
+    st.session_state[IMPORT_UPLOAD_VERSION_KEY] = (
+        st.session_state.get(IMPORT_UPLOAD_VERSION_KEY, 0) + 1
+    )
+    st.session_state["import_flash"] = (
+        f"Imported {pending['change_count']} changed parameter(s) from "
+        f"{pending['filename']}. Scenario reset to Base."
+    )
 
 
 st.title("Malaysia Solar Investment Calculator")
@@ -367,6 +396,9 @@ st.info(
     "labelled as planning assumptions are not market data. This is a pre-tax "
     "screening tool, not a bankable model."
 )
+import_flash = st.session_state.pop("import_flash", None)
+if import_flash:
+    st.success(import_flash)
 
 with st.sidebar:
     st.header("Assumptions")
@@ -379,6 +411,90 @@ with st.sidebar:
             for parameter in parameters:
                 base_values[parameter.id] = parameter_input(parameter)
     st.button("Reset to defaults", on_click=reset_inputs)
+
+    upload_version = st.session_state.get(IMPORT_UPLOAD_VERSION_KEY, 0)
+    with st.expander("Import assumptions from Excel", expanded=False):
+        st.caption(
+            "The template is filled with current base inputs, not scenario "
+            "overlays. Importing replaces the base inputs and resets Scenario "
+            "to Base."
+        )
+        try:
+            template_bytes = build_input_template(base_values, registry)
+        except AssumptionValidationError:
+            template_bytes = None
+            st.caption(
+                "Fix sidebar validation errors before downloading a template, "
+                "or upload an existing valid template."
+            )
+        if template_bytes is not None:
+            st.download_button(
+                "Download import template",
+                data=template_bytes,
+                file_name="solar-assumptions-template.xlsx",
+                mime=XLSX_MIME,
+                key="download_import_template",
+            )
+
+        uploaded = st.file_uploader(
+            "Upload edited template (.xlsx)",
+            type=["xlsx"],
+            key=f"assumption_upload_{upload_version}",
+        )
+        if uploaded is None:
+            st.session_state.pop("pending_import", None)
+        else:
+            try:
+                imported_values = read_input_workbook(
+                    uploaded.getvalue(), registry, filename=uploaded.name
+                )
+            except WorkbookImportError as exc:
+                errors = list(exc.errors)
+                shown = errors[:6]
+                message = "Import failed:\n" + "\n".join(
+                    f"- {error}" for error in shown
+                )
+                if len(errors) > len(shown):
+                    message += f"\n- ... and {len(errors) - len(shown)} more."
+                st.error(message)
+            else:
+                changes = diff_values(base_values, imported_values, registry)
+                if not changes:
+                    st.info("No differences from the current sidebar values.")
+                else:
+                    st.markdown(
+                        f"**{len(changes)} parameter(s) differ from current base inputs.**"
+                    )
+                    preview = pd.DataFrame(
+                        [
+                            {
+                                "Parameter": change.label,
+                                "Current": (
+                                    compact_number(change.current)
+                                    if isinstance(change.current, (int, float))
+                                    else "n/a"
+                                ),
+                                "Imported": compact_number(change.imported),
+                                "Unit": change.unit,
+                            }
+                            for change in changes
+                        ]
+                    )
+                    st.dataframe(preview, hide_index=True, width="stretch")
+                    st.caption(
+                        "Apply replaces the base sidebar inputs and resets "
+                        "Scenario to Base. Only the Inputs sheet is read."
+                    )
+                    st.session_state["pending_import"] = {
+                        "values": imported_values,
+                        "filename": uploaded.name,
+                        "change_count": len(changes),
+                    }
+                    st.button(
+                        "Apply imported assumptions",
+                        key="apply_import",
+                        on_click=apply_pending_import,
+                    )
 
 scenario_id = st.radio(
     "Scenario",
@@ -422,9 +538,7 @@ with download_col:
         "Download Excel report",
         data=excel_report,
         file_name=f"malaysia-solar-investment-{scenario.id}-{export_metric}.xlsx",
-        mime=(
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        ),
+        mime=XLSX_MIME,
         key="download_excel",
     )
 with download_note_col:

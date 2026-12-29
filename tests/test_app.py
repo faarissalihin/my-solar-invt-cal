@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+from io import BytesIO
 from pathlib import Path
 
+from openpyxl import load_workbook
 from streamlit.testing.v1 import AppTest
 
 from solar_calc.assumptions import load_registry
+from solar_calc.excel_import import build_input_template
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
+XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def metric_value(at: AppTest, label: str) -> str:
@@ -35,9 +39,13 @@ def test_app_renders_sidebar_tabs_and_scenario_controls() -> None:
     assert at.radio(key="scenario").value == "base"
     assert at.selectbox(key="sensitivity_metric") is not None
     assert len(at.dataframe) == 5
-    assert len(at.download_button) == 1
-    assert at.download_button[0].label == "Download Excel report"
-    assert at.download_button[0].url.endswith(".xlsx")
+    assert len(at.download_button) == 2
+    downloads = {button.key: button for button in at.download_button}
+    assert downloads["download_excel"].label == "Download Excel report"
+    assert downloads["download_excel"].url.endswith(".xlsx")
+    assert downloads["download_import_template"].label == "Download import template"
+    assert downloads["download_import_template"].url.endswith(".xlsx")
+    assert len(at.file_uploader) == 1
 
 
 def test_tariff_input_updates_project_npv() -> None:
@@ -110,3 +118,71 @@ def test_cross_field_validation_error_is_shown() -> None:
     assert not at.exception
     assert at.error
     assert "must not exceed ppa_term_years" in at.error[0].value
+
+
+def edited_template() -> bytes:
+    registry = load_registry()
+    workbook = load_workbook(BytesIO(build_input_template(registry.defaults, registry)))
+    sheet = workbook["Inputs"]
+    for row in range(9, sheet.max_row + 1):
+        if sheet.cell(row=row, column=1).value == "ppa_tariff_rm_per_kwh":
+            sheet.cell(row=row, column=5, value=0.18)
+        if sheet.cell(row=row, column=1).value == "epc_cost_rm_per_wp":
+            sheet.cell(row=row, column=5, value=1.4)
+            break
+    buffer = BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue()
+
+
+def test_excel_import_previews_applies_and_resets_scenario() -> None:
+    at = AppTest.from_file(APP_PATH).run()
+    at.radio(key="scenario").set_value("optimistic").run()
+    before_npv = metric_value(at, "Project NPV")
+
+    at.file_uploader(key="assumption_upload_0").upload(
+        "edited.xlsx", edited_template(), XLSX_MIME
+    ).run()
+
+    assert not at.exception
+    previews = [
+        frame.value
+        for frame in at.dataframe
+        if "Imported" in frame.value.columns
+    ]
+    assert previews
+    assert set(previews[0]["Imported"]) == {"1.4", "0.18"}
+
+    at.button(key="apply_import").click().run()
+
+    assert not at.exception
+    assert at.number_input(key="ppa_tariff_rm_per_kwh").value == 0.18
+    assert at.number_input(key="epc_cost_rm_per_wp").value == 1.4
+    assert at.radio(key="scenario").value == "base"
+    assert metric_value(at, "Project NPV") != before_npv
+    assert any("Imported 2 changed parameter(s)" in item.value for item in at.success)
+    assert len(at.file_uploader) == 1
+    assert at.file_uploader[0].key == "assumption_upload_1"
+
+
+def test_invalid_import_is_rejected_without_changing_inputs() -> None:
+    at = AppTest.from_file(APP_PATH).run()
+    registry = load_registry()
+    workbook = load_workbook(BytesIO(build_input_template(registry.defaults, registry)))
+    sheet = workbook["Inputs"]
+    for row in range(9, sheet.max_row + 1):
+        if sheet.cell(row=row, column=1).value == "gearing_pct":
+            sheet.cell(row=row, column=5, value=95.0)
+            break
+    buffer = BytesIO()
+    workbook.save(buffer)
+
+    at.file_uploader(key="assumption_upload_0").upload(
+        "invalid.xlsx", buffer.getvalue(), XLSX_MIME
+    ).run()
+
+    assert not at.exception
+    assert at.error
+    assert "gearing_pct" in at.error[0].value
+    assert not any(button.key == "apply_import" for button in at.button)
+    assert at.number_input(key="gearing_pct").value == 75.0

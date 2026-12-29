@@ -1,6 +1,6 @@
 # Methodology
 
-> **Status: v0.1.0 (Phase 3).** The engine in [`solar_calc/`](../solar_calc/), the Streamlit app and the Excel report export implement these rules. Parameter IDs refer to [`data/defaults.toml`](../data/defaults.toml). The registry is the source of truth for units, ranges and defaults; this document is the source of truth for how those parameters are used. References and planning-assumption notes are in [`docs/sources.md`](sources.md).
+> **Status: v0.2.0 (Phase 5).** The engine in [`solar_calc/`](../solar_calc/), the Streamlit app, the Excel report export and the Excel assumption import implement these rules. Parameter IDs refer to [`data/defaults.toml`](../data/defaults.toml). The registry is the source of truth for units, ranges and defaults; this document is the source of truth for how those parameters are used. References and planning-assumption notes are in [`docs/sources.md`](sources.md).
 
 ## 1. Scope
 
@@ -272,9 +272,10 @@ Scenario overlays use the same shock definitions as the tornado.
 - Specific yield is a user input. The model does not simulate weather, hourly dispatch, shading, GIS or P50/P90 uncertainty.
 - No Monte Carlo simulation; sensitivity is deterministic scenario analysis.
 
-## 12. Governance and future Excel import
+## 12. Governance and Excel exchange
 
 - Parameter IDs, units and meanings are stable. A change of meaning requires a new ID and a schema version bump.
 - Defaults carry `status = "reviewed"` and a review date. Every parameter must state a source; parameters with no public benchmark are labelled as planning assumptions and have no `source_url`.
-- In `v0.1.0`, `solar_calc.excel_export` produces a value-only snapshot workbook with Summary, Assumptions, Cash Flow, Debt Schedule and Sensitivity sheets. It is a report, not a second calculation model.
-- A future Excel import (after `v0.1.0`) will read values by parameter ID from a generated template, validate them with the same rules and populate the same UI inputs. Excel remains an input container; no financial formula in a workbook is evaluated by the system.
+- `solar_calc.excel_export` produces a value-only snapshot workbook with Summary, Assumptions, Cash Flow, Debt Schedule and Sensitivity sheets. It is a report, not a second calculation model.
+- `solar_calc.excel_import` builds an `Inputs` template pre-filled with the current base inputs and reads an edited workbook back. Rows are matched by Parameter ID, and the workbook must carry the current schema version and unchanged units. The imported values pass through the same validation as UI inputs before a preview is shown.
+- Import is all-or-nothing. Formulas, macros, unknown or duplicate IDs and files above 5 MB are rejected. The caller applies returned values only after user confirmation; imported values then populate the same base inputs and reset the scenario to Base. Excel remains an input container; no financial formula in a workbook is evaluated by the system.

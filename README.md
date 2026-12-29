@@ -6,7 +6,7 @@ A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia s
 
 **Live demo:** <https://my-solar-invt-cal.streamlit.app/>
 
-> **Status: v0.1.0 — Phase 3 complete; Phase 4 hosted demo live.** The Python engine, Streamlit app, sensitivity analysis, scenarios and Excel report export are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
+> **Status: v0.2.0 — Phase 5 complete; hosted demo live.** The Python engine, Streamlit app, sensitivity analysis, scenarios, Excel report export and Excel assumption import are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
 
 ## Purpose
 
@@ -35,7 +35,7 @@ Read [docs/methodology.md](docs/methodology.md) for definitions and formulas, an
 - [x] Phase 2 — Streamlit app with scenarios, cash-flow charts and sensitivity tabs
 - [x] Phase 3 — Excel report export, reviewed defaults and sources, public `v0.1.0`
 - [x] Phase 4 — hosted Streamlit demo at <https://my-solar-invt-cal.streamlit.app/>
-- [ ] Phase 5 — import assumptions from an Excel template and feedback-driven additions (future)
+- [x] Phase 5 — import assumptions from an Excel template; further feedback-driven additions remain open
 
 ## Run the app
 
@@ -65,9 +65,20 @@ The **Download Excel report** button creates a snapshot for the active scenario 
 4. **Debt Schedule** — opening balance, interest, principal, closing balance, CFADS and DSCR.
 5. **Sensitivity** — one-way tornado results and both two-way tables.
 
-The workbook contains values only, not formulas. Importing assumptions from an Excel template is a future enhancement, not part of `v0.1.0`.
+The workbook contains values only, not formulas.
 
 A pre-generated example is at [`examples/base_case.xlsx`](examples/base_case.xlsx); see [`examples/README.md`](examples/README.md).
+
+### Import assumptions from Excel
+
+In the sidebar, open **Import assumptions from Excel**:
+
+1. Click **Download import template**. The template is pre-filled with the current base inputs, with the editable Value column highlighted.
+2. Edit only the yellow **Value** cells and save the file as `.xlsx`.
+3. Upload the edited template, review the list of changes, then click **Apply imported assumptions**.
+4. The base sidebar inputs are replaced and the scenario resets to Base. The Python engine remains the only calculation model.
+
+Import reads only the `Inputs` sheet and matches rows by Parameter ID. It rejects a wrong schema version, missing/unknown/duplicate IDs, changed units, out-of-range values, formulas, macros and files over 5 MB. Nothing is applied unless the whole workbook is valid. Excel files are read in memory and are not stored by the app.
 
 ## Hosted demo
 
@@ -96,7 +107,7 @@ result = run_model(registry.defaults, registry)
 print(result.metrics)
 ```
 
-It returns capital costs, annual cash-flow and debt-schedule rows, project and equity IRRs, NPV, LCOE, DSCR, payback, equity multiple and breakeven tariffs. `solar_calc.sensitivity` provides tornado and two-way tables, `solar_calc.scenarios` provides the Base, Conservative and Optimistic overlays, and `solar_calc.excel_export` builds the Excel snapshot.
+It returns capital costs, annual cash-flow and debt-schedule rows, project and equity IRRs, NPV, LCOE, DSCR, payback, equity multiple and breakeven tariffs. `solar_calc.sensitivity` provides tornado and two-way tables, `solar_calc.scenarios` provides the Base, Conservative and Optimistic overlays, `solar_calc.excel_export` builds the Excel snapshot, and `solar_calc.excel_import` validates a returned input template.
 
 ## Development
 
