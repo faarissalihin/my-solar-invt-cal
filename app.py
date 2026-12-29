@@ -11,6 +11,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from solar_calc import __version__
 from solar_calc.assumptions import (
     AssumptionValidationError,
     Parameter,
@@ -750,6 +751,6 @@ with method_tab:
 
 st.divider()
 st.caption(
-    "Malaysia Solar Investment Calculator — pre-tax screening model. "
+    f"Malaysia Solar Investment Calculator v{__version__} — pre-tax screening model. "
     "Not investment, tax, legal or engineering advice and not a bankable financial model."
 )

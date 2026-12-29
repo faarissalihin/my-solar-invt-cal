@@ -2,11 +2,12 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-29
 
 ### Changed
 
 - Excel report formatting: disable wrap text on Summary `A2`, `B5`, `B6`, `A42`–`A45` and Assumptions `A2`; regenerated `examples/base_case.xlsx`.
+- Excel Summary `D4` now records the report format version, and the app footer shows the app version, so a stale deployment can be identified from the downloaded file.
 
 ## [0.2.0] - 2026-12-29
 
@@ -39,5 +40,6 @@ All notable changes to this project are documented here.
 - Defaults are an illustrative 30 MWp example; several inputs are author planning assumptions, not market data.
 - Excel import of assumptions is deferred to a future release.
 
+[0.2.1]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.1
 [0.2.0]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.2.0
 [0.1.0]: https://github.com/faarissalihin/my-solar-invt-cal/releases/tag/v0.1.0
