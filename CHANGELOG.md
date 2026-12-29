@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 - `requirements.txt` with pinned runtime dependencies for Streamlit Community Cloud.
 - `docs/deployment.md` with deployment steps, post-deploy checks, update behaviour and troubleshooting.
+- Hosted public demo at <https://my-solar-invt-cal.streamlit.app/>.
 
 ## [0.1.0] - 2026-12-29
 

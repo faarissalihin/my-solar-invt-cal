@@ -2,6 +2,8 @@
 
 The public demo is a free Streamlit Community Cloud app connected to this GitHub repository. No secrets, database or external API keys are required.
 
+**Live URL:** <https://my-solar-invt-cal.streamlit.app/> (branch `main`, entrypoint `app.py`, public visibility).
+
 ## Prerequisites
 
 - A Streamlit Community Cloud account that can sign in at <https://share.streamlit.io>.

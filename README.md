@@ -4,7 +4,9 @@
 
 A transparent pre-feasibility tool for a grid-connected solar farm in Malaysia selling electricity under a power purchase agreement (PPA).
 
-> **Status: v0.1.0 — Phase 3 complete.** The Python engine, Streamlit app, sensitivity analysis, scenarios and Excel report export are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
+**Live demo:** <https://my-solar-invt-cal.streamlit.app/>
+
+> **Status: v0.1.0 — Phase 3 complete; Phase 4 hosted demo live.** The Python engine, Streamlit app, sensitivity analysis, scenarios and Excel report export are implemented and tested. Defaults are an illustrative 30 MWp example reviewed on 2026-12-29; sourced benchmarks and author planning assumptions are labelled separately.
 
 ## Purpose
 
@@ -32,7 +34,7 @@ Read [docs/methodology.md](docs/methodology.md) for definitions and formulas, an
 - [x] Phase 1 — calculation engine, sensitivity, scenarios and tests
 - [x] Phase 2 — Streamlit app with scenarios, cash-flow charts and sensitivity tabs
 - [x] Phase 3 — Excel report export, reviewed defaults and sources, public `v0.1.0`
-- [ ] Phase 4 — hosted Streamlit demo (deployment files ready; hosted URL pending account verification and deploy)
+- [x] Phase 4 — hosted Streamlit demo at <https://my-solar-invt-cal.streamlit.app/>
 - [ ] Phase 5 — import assumptions from an Excel template and feedback-driven additions (future)
 
 ## Run the app
@@ -69,7 +71,9 @@ A pre-generated example is at [`examples/base_case.xlsx`](examples/base_case.xls
 
 ## Hosted demo
 
-The repository is ready for Streamlit Community Cloud: runtime pins are in [`requirements.txt`](requirements.txt) and the deployment checklist is in [`docs/deployment.md`](docs/deployment.md). The public `*.streamlit.app` URL is pending account verification and the first deployment; it will be added here and in the repository's Website field once live.
+The public demo runs on Streamlit Community Cloud: **<https://my-solar-invt-cal.streamlit.app/>**. No installation or login is required. Apps without traffic for 12 hours go to sleep; a visitor can wake the app from the sleeping page.
+
+Runtime pins are in [`requirements.txt`](requirements.txt). Deployment details, post-deploy checks and troubleshooting are in [`docs/deployment.md`](docs/deployment.md).
 
 ## Data and sources
 
